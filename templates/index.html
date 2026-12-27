@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Media Studio — Video, Audio, Image &amp; AI Skills Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_ver) }}">
+</head>
+<body data-theme="{{ user_settings.accent_theme }}" class="{{ 'force-reduced-motion' if user_settings.reduced_motion else '' }}">
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </span>
+        My Media Studio
+      </a>
+      <nav class="nav-links">
+        <a href="#studio" data-jump-studio="studio-agent">AI Agent</a>
+        <a href="#studio" data-jump-studio="studio-shorts">Shorts</a>
+        <a href="#studio" data-jump-studio="studio-video">Video Lab</a>
+        <a href="#studio" data-jump-studio="studio-audio">Audio Lab</a>
+        <a href="#studio" data-jump-studio="studio-image">Image Lab</a>
+        <a href="#studio" data-jump-studio="studio-skills">Skills Hub</a>
+        <a href="#features">Features</a>
+        <a href="#studio" class="nav-cta">Open Studio</a>
+        {% if current_user %}
+          <button type="button" id="nav-auth-btn" class="nav-auth-btn" data-jump-studio="studio-account" aria-label="Open Profile and Settings">
+            {% if current_user.picture %}
+              <img src="{{ current_user.picture }}" alt="" class="avatar-img">
+            {% else %}
+              <span class="avatar-fallback" aria-hidden="true">{{ current_user.name[0]|upper }}</span>
+            {% endif %}
+            <span>{{ current_user.name.split()[0] }}</span>
+          </button>
+        {% else %}
+          <button type="button" id="nav-auth-btn" class="nav-auth-btn" data-open-auth="1" aria-label="Sign in with Google">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+            </svg>
+            <span>Sign in</span>
+          </button>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="scroll-progress" id="scroll-progress"></div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="reveal in-view">
+        <div class="hero-pill"><span class="dot"></span> Unified Local Suite &middot; FFmpeg &middot; yt-dlp &middot; Whisper &middot; Edge-TTS &middot; Pillow &middot; Skills</div>
+        <h1>Every <span class="grad-text">video, audio &amp; image</span> tool in one studio.</h1>
+        <p class="hero-sub">
+          Download links, slice 9:16 Shorts &amp; GIFs, auto-cut silences, generate neural voiceovers, transcribe with local Whisper, design thumbnails, build seamless textures &amp; slideshows, and launch your installed AI media skills.
+        </p>
+        <div class="hero-actions">
+          <a href="#studio" class="hero-btn hero-btn-primary">Launch Studio &darr;</a>
+          <a href="#features" class="hero-btn hero-btn-ghost">Explore Every Studio</a>
+        </div>
+        <div class="hero-chips">
+          <button type="button" class="chip" data-jump-studio="studio-agent">AI Studio Agent</button>
+          <button type="button" class="chip" data-jump-studio="studio-shorts">Shorts &amp; Downloads</button>
+          <button type="button" class="chip" data-jump-studio="studio-video" data-jump-subtab="vid-autocut">Auto-Cut Silence</button>
+          <button type="button" class="chip" data-jump-studio="studio-audio" data-jump-subtab="aud-tts">AI Voiceover</button>
+          <button type="button" class="chip" data-jump-studio="studio-audio" data-jump-subtab="aud-whisper">Local Whisper</button>
+          <button type="button" class="chip" data-jump-studio="studio-image" data-jump-subtab="img-edit">Thumbnail Designer</button>
+          <button type="button" class="chip" data-jump-studio="studio-image" data-jump-subtab="img-seamless">Seamless Textures</button>
+          <button type="button" class="chip" data-jump-studio="studio-skills">Skills Hub</button>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal in-view delay-1">
+        <div class="hero-deck" id="hero-deck">
+          <div class="deck-tile"><div><strong>AI Studio Agent</strong><span>Gemini tool-calling &middot; Nano Banana &middot; Omni Video</span></div><span class="deck-dot dd-pink"></span></div>
+          <div class="deck-tile"><div><strong>Shorts &amp; Links</strong><span>9:16 blur, hooks, CC, GIF, MP3</span></div><span class="deck-dot dd-blue"></span></div>
+          <div class="deck-tile"><div><strong>Video Lab</strong><span>Auto-cut, convert, merge, slideshow</span></div><span class="deck-dot dd-sky"></span></div>
+          <div class="deck-tile"><div><strong>Audio Lab</strong><span>TTS, Whisper, EQ, mix, visualizer</span></div><span class="deck-dot dd-emerald"></span></div>
+          <div class="deck-tile"><div><strong>Image Lab</strong><span>Grade, resize, text, tiles, collage</span></div><span class="deck-dot dd-amber"></span></div>
+          <div class="deck-tile"><div><strong>Skills Hub</strong><span>AI Editor, Faceless, Cinematic, SAM, Scenario</span></div><span class="deck-dot dd-violet"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unified Interactive Studio -->
+    <section class="studio-section" id="studio">
+      <div class="section-head reveal {% if video or error or shorts %}in-view{% endif %}">
+        <span class="section-kicker">Interactive Workspace</span>
+        <h2>Pick a studio and build anything</h2>
+        <p>All heavy processing runs in the background with live progress &mdash; outputs save to your Library for 2 hours.</p>
+      </div>
+
+      <div class="studio-tabs reveal in-view" role="tablist" aria-label="Studio Workspaces">
+        <button type="button" role="tab" aria-selected="{{ 'true' if not (video or error or shorts) else 'false' }}" class="studio-tab {% if not (video or error or shorts) %}active{% endif %}" data-studio="studio-agent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+          AI Agent
+        </button>
+        <button type="button" role="tab" aria-selected="{{ 'true' if (video or error or shorts) else 'false' }}" class="studio-tab {% if video or error or shorts %}active{% endif %}" data-studio="studio-shorts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+          Shorts &amp; Links
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="studio-tab" data-studio="studio-video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+          Video Lab
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="studio-tab" data-studio="studio-audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          Audio Lab
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="studio-tab" data-studio="studio-image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          Image Lab
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="studio-tab" data-studio="studio-skills">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+          Skills Hub
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="studio-tab" data-studio="studio-library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          Library
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="studio-tab" data-studio="studio-account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          {{ 'Profile' if current_user else 'Account' }}
+        </button>
+      </div>
+
+      <div class="studio-shell reveal delay-1 {% if video or error or shorts %}in-view{% endif %}">
+        {% if error %}
+          <div class="error" id="server-error">{{ error }}</div>
+        {% endif %}
+        <div class="error hidden" id="live-error" role="alert" aria-live="polite"></div>
+
+        <div class="card progress-wrap" id="progress-card" aria-live="polite">
+          <div class="progress-header">
+            <span id="progress-message">Starting job...</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+
+        <div id="live-results-container"></div>
+
+        <!-- ======================================================= -->
+        <!-- 0. AI STUDIO AGENT (Per-User Google Gemini Account)      -->
+        <!-- ======================================================= -->
+        <div class="studio-pane {% if not (video or error or shorts) %}active{% endif %}" id="studio-agent">
+          <div class="card">
+            <div class="history-header" style="margin-bottom: 10px;">
+              <div>
+                <h3 style="margin: 0;">AI Studio Agent <span class="badge">Gemini</span></h3>
+                <p class="muted">Talk naturally &mdash; your agent plans and executes Shorts, AI images/videos, voiceovers, auto-cuts, Whisper captions &amp; thumbnails directly.</p>
+              </div>
+            </div>
+
+            <div class="agent-conn-bar">
+              <div id="agent-connect-box" class="{% if agent_connected %}hidden{% endif %}">
+                <div class="agent-conn-row">
+                  <input type="password" id="agent-api-key" placeholder="Paste your Google Gemini API key (runs on your own Google account)">
+                  <button type="button" id="agent-connect-btn" class="btn-secondary">Connect Gemini</button>
+                </div>
+                <p class="agent-privacy">
+                  Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Your key is stored only in your browser&rsquo;s Flask session &mdash; never hardcoded, shared, or written to disk.
+                </p>
+              </div>
+
+              <div id="agent-connected-box" class="{% if not agent_connected %}hidden{% endif %}">
+                <div class="agent-connected-row">
+                  <span class="badge ok" id="agent-masked-key" style="margin: 0;">Connected{% if agent_masked_key %} &middot; {{ agent_masked_key }}{% endif %}</span>
+                  <div class="agent-model-wrap">
+                    <select id="agent-model-select" aria-label="Gemini model">
+                      {% for m in agent_models %}
+                        <option value="{{ m.id }}">{{ m.label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="button" id="agent-new-chat-btn" class="btn-inline">New Chat</button>
+                    <button type="button" id="agent-disconnect-btn" class="btn-inline btn-danger">Disconnect</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="agent-starters">
+              <button type="button" class="starter-btn" data-prompt="Generate a cinematic 9:16 AI image of a glowing neon studio desk at night, dramatic lighting, no text.">AI Image</button>
+              <button type="button" class="starter-btn" data-prompt="Generate a 10s 9:16 AI video of a paper airplane gliding through a sunlit library with soft ambient audio.">10s AI Video</button>
+              <button type="button" class="starter-btn" data-prompt="Slice my attached video into 3 vertical 9:16 blur-background Shorts with hook banner 'Part {n}'.">Slice 3 Shorts</button>
+              <button type="button" class="starter-btn" data-prompt="Auto-cut all silences from my attached talking-head video and normalize loudness to -14 LUFS.">Auto-Cut Silence</button>
+              <button type="button" class="starter-btn" data-prompt="Generate a warm Hindi voiceover saying: नमस्ते दोस्तों, आज हम AI से कमाल के वीडियो बनाना सीखेंगे।">Hindi Voiceover</button>
+              <button type="button" class="starter-btn" data-prompt="Turn my attached image into a cinematic YouTube thumbnail with headline 'GAME CHANGER' and corner badge 'NEW'.">Design Thumbnail</button>
+            </div>
+
+            <div class="agent-messages" id="agent-messages" role="log" aria-live="polite">
+              <div class="chat-msg assistant">Hey! I&rsquo;m your AI Studio Agent powered by your own Google Gemini account. Connect your API key above, optionally attach a video/audio/image with the paperclip button, and tell me what to create &mdash; from Nano Banana AI images &amp; Omni 1.2 AI videos to cutting Shorts, Whisper transcription, voiceovers, and thumbnails!</div>
+            </div>
+
+            <div class="agent-attach-strip hidden" id="agent-attach-strip"></div>
+
+            <div class="agent-composer">
+              <input type="file" id="agent-file-input" class="hidden" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,.mp3,.wav,.m4a,.ogg,.flac,.aac,.png,.jpg,.jpeg,.webp,.bmp,video/*,audio/*,image/*" multiple>
+              <button type="button" id="agent-attach-btn" class="attach-btn" title="Attach video, audio, or image" aria-label="Attach video, audio, or image">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <textarea id="agent-input" placeholder="Ask your agent to generate an AI video/image, edit a clip, slice Shorts, transcribe, or make a voiceover..."></textarea>
+              <button type="button" id="agent-send-btn" class="btn-secondary">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 1. SHORTS & LINKS STUDIO (All original features kept!) -->
+        <!-- ======================================================= -->
+        <div class="studio-pane {% if video or error or shorts %}active{% endif %}" id="studio-shorts">
+          <div class="card">
+            <div class="tabs">
+              <button type="button" class="tab-btn {% if not (video and video.is_local) %}active{% endif %}" data-tab="link-panel">Paste Video Link</button>
+              <button type="button" class="tab-btn {% if video and video.is_local %}active{% endif %}" data-tab="upload-panel">Upload Local File</button>
+            </div>
+
+            <div id="link-panel" class="{% if video and video.is_local %}hidden{% endif %}">
+              <form method="POST" action="/">
+                <input type="text" name="url" placeholder="Paste a public, non-DRM video link..." value="{{ video.url if video and not video.is_local else '' }}" required>
+                <button type="submit">Check Link</button>
+              </form>
+            </div>
+
+            <div id="upload-panel" class="{% if not (video and video.is_local) %}hidden{% endif %}">
+              <form method="POST" action="/upload" enctype="multipart/form-data">
+                <label for="video_file">Video file (.mp4, .mov, .mkv, .webm, .avi, .m4v &mdash; max 500 MB)</label>
+                <input type="file" name="video_file" id="video_file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*" required>
+                <label for="subtitle_file">Optional captions (.srt or .vtt)</label>
+                <input type="file" name="subtitle_file" id="subtitle_file" accept=".srt,.vtt">
+                <button type="submit" class="btn-secondary">Upload &amp; Load Video</button>
+              </form>
+            </div>
+          </div>
+
+          {% if shorts %}
+            <div class="card" id="shorts-results">
+              <h3>Your Shorts from "{{ source_title }}"</h3>
+              {% for clip in shorts %}
+                <div style="margin-top: 16px;">
+                  {% if clip.format == 'gif' %}
+                    <img class="clip-preview" src="{{ url_for('preview_short', job_id=clip.job_id, filename=clip.filename) }}" alt="{{ clip.label }}">
+                  {% else %}
+                    <video controls preload="metadata" class="clip-preview">
+                      <source src="{{ url_for('preview_short', job_id=clip.job_id, filename=clip.filename) }}" type="video/mp4">
+                    </video>
+                  {% endif %}
+                  <a class="clip-btn" href="{{ url_for('download_short', job_id=clip.job_id, filename=clip.filename) }}">Download {{ clip.label }}</a>
+                </div>
+              {% endfor %}
+              {% if shorts|length > 1 %}
+                <a class="clip-btn zip-btn" href="{{ url_for('download_all_shorts', job_id=job_id) }}">Download All as ZIP</a>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if video %}
+            <div class="card">
+              {% if video.is_local %}
+                <span class="badge">Local Upload{% if video.has_subtitles %} &middot; Captions Attached{% endif %}</span>
+              {% endif %}
+              {% if video.thumbnail %}
+                <img class="preview-thumb" src="{{ video.thumbnail }}" alt="Video thumbnail">
+              {% endif %}
+              <h3>{{ video.title }}</h3>
+              {% if video.duration %}
+                <p class="muted" style="margin-bottom: 10px;">Duration: {{ video.duration }}</p>
+              {% endif %}
+
+              {% if not video.is_local %}
+                <form method="POST" action="/download">
+                  <input type="hidden" name="url" value="{{ video.url }}">
+                  <label for="quality">Download quality or audio</label>
+                  <select name="quality" id="quality">
+                    <option value="best">Best Available (Video)</option>
+                    <option value="mp3">Audio Only (MP3)</option>
+                    {% for h in video.heights %}
+                      <option value="{{ h }}">{{ h }}p</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit">Download</button>
+                </form>
+
+                <div class="row-3">
+                  <form method="POST" action="/download-thumbnail">
+                    <input type="hidden" name="url" value="{{ video.url }}">
+                    <button type="submit" class="btn-slate">Thumbnail</button>
+                  </form>
+                  <form method="POST" action="/download-subtitles">
+                    <input type="hidden" name="url" value="{{ video.url }}">
+                    <input type="hidden" name="sub_format" value="txt">
+                    <button type="submit" class="btn-slate">Transcript (.txt)</button>
+                  </form>
+                  <form method="POST" action="/download-subtitles">
+                    <input type="hidden" name="url" value="{{ video.url }}">
+                    <input type="hidden" name="sub_format" value="srt">
+                    <button type="submit" class="btn-slate">Subtitles (.srt)</button>
+                  </form>
+                </div>
+                <hr class="divider">
+              {% endif %}
+
+              <h4>Create Multiple Shorts</h4>
+              <form method="POST" action="/create-shorts" data-async-endpoint="/start-shorts" data-job-mode="shorts">
+                <input type="hidden" name="url" value="{{ video.url }}">
+                <div class="row">
+                  <div>
+                    <label for="clip_length">Clip length</label>
+                    <select name="clip_length" id="clip_length">
+                      <option value="15">15 seconds</option>
+                      <option value="30" selected>30 seconds</option>
+                      <option value="60">60 seconds</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="max_clips">Number of clips</label>
+                    <select name="max_clips" id="max_clips">
+                      <option value="2">2 clips</option>
+                      <option value="3" selected>3 clips</option>
+                      <option value="5">5 clips</option>
+                    </select>
+                  </div>
+                </div>
+                <label for="aspect">Format</label>
+                <select name="aspect" id="aspect">
+                  <option value="vertical_blur" selected>9:16 Blur Background (No Crop)</option>
+                  <option value="vertical">9:16 Center Crop</option>
+                  <option value="original">Keep Original Shape</option>
+                </select>
+                <label for="batch_hook_text">Title hook banner (optional &mdash; use {n} for clip number)</label>
+                <input type="text" name="hook_text" id="batch_hook_text" maxlength="80" placeholder="e.g. Part {n} — Watch this!">
+                <label class="checkbox-row">
+                  <input type="checkbox" name="burn_captions" value="1">
+                  <span>Burn in captions{% if video.is_local and not video.has_subtitles %} (attach .srt/.vtt on upload){% elif not video.has_subtitles %} (if available){% endif %}</span>
+                </label>
+                <button type="submit" class="btn-secondary">Create Shorts</button>
+              </form>
+
+              <hr class="divider">
+
+              <h4 id="custom-short-heading">Or Pick an Exact Moment</h4>
+              {% if video.chapters %}
+                <p class="muted" style="margin-bottom: 8px;">Click a chapter to fill start &amp; end times:</p>
+                <div class="chapter-list">
+                  {% for ch in video.chapters %}
+                    <button type="button" class="chapter-btn" data-start="{{ ch.start_label }}" data-end="{{ ch.end_label }}">
+                      <span class="chapter-title">{{ ch.title }}</span>
+                      <span class="chapter-time">{{ ch.start_label }}&ndash;{{ ch.end_label }}</span>
+                    </button>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <form method="POST" action="/create-custom-short" data-async-endpoint="/start-custom-short" data-job-mode="shorts">
+                <input type="hidden" name="url" value="{{ video.url }}">
+                {% if video.duration_seconds and video.duration_seconds > 1 %}
+                  <div class="range-box" id="range-box" data-duration="{{ video.duration_seconds }}">
+                    <div class="range-readout">
+                      <span id="range-start-label">00:00</span>
+                      <span class="range-selected" id="range-selected-label">Selected: {{ [30, video.duration_seconds]|min }}s</span>
+                      <span id="range-end-label">{{ video.duration }}</span>
+                    </div>
+                    <div class="dual-range">
+                      <div class="dual-range-track"></div>
+                      <div class="dual-range-fill" id="range-fill"></div>
+                      <input type="range" id="range-start" min="0" max="{{ video.duration_seconds }}" value="0" step="1" aria-label="Start time slider">
+                      <input type="range" id="range-end" min="0" max="{{ video.duration_seconds }}" value="{{ [30, video.duration_seconds]|min }}" step="1" aria-label="End time slider">
+                    </div>
+                  </div>
+                {% endif %}
+                <div class="row">
+                  <div>
+                    <label for="start_time">Start time</label>
+                    <input type="text" name="start_time" id="start_time" placeholder="e.g. 00:30" value="{{ '00:00' if video.duration_seconds else '' }}" required>
+                  </div>
+                  <div>
+                    <label for="end_time">End time</label>
+                    <input type="text" name="end_time" id="end_time" placeholder="e.g. {{ video.duration or '01:00' }}" required>
+                  </div>
+                </div>
+                <label for="custom_hook_text">Title hook banner (optional)</label>
+                <input type="text" name="hook_text" id="custom_hook_text" maxlength="80" placeholder="e.g. Wait for the end...">
+                <div class="row">
+                  <div>
+                    <label for="custom_aspect">Format</label>
+                    <select name="aspect" id="custom_aspect">
+                      <option value="vertical_blur" selected>9:16 Blur Background (No Crop)</option>
+                      <option value="vertical">9:16 Center Crop</option>
+                      <option value="original">Keep Original Shape</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="output_format">Output</label>
+                    <select name="output_format" id="output_format">
+                      <option value="mp4" selected>MP4 Video</option>
+                      <option value="gif">Animated GIF (max 30s)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="checkbox-row" id="custom-cc-row">
+                  <input type="checkbox" name="burn_captions" id="custom_burn_captions" value="1">
+                  <span>Burn in captions{% if video.is_local and not video.has_subtitles %} (attach .srt/.vtt on upload){% elif not video.has_subtitles %} (if available){% endif %}</span>
+                </label>
+                <p class="hint hidden" id="gif-hint">GIF clips are capped at 30 seconds and do not include audio or burned-in captions.</p>
+                <button type="submit" class="btn-amber">Create Custom Short</button>
+              </form>
+            </div>
+          {% endif %}
+
+          <div class="card hidden" id="history-card">
+            <div class="history-header">
+              <h4>Recent Shorts</h4>
+              <button type="button" class="btn-inline" id="clear-history-btn">Clear</button>
+            </div>
+            <div class="history-list" id="history-list"></div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 2. VIDEO LAB (ai-video-editor + full FFmpeg toolkit)     -->
+        <!-- ======================================================= -->
+        <div class="studio-pane" id="studio-video">
+          <div class="card">
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" data-subpane="vid-autocut">Auto-Cut Silence</button>
+              <button type="button" class="subtab-btn" data-subpane="vid-transform">Convert / Speed / Trim</button>
+              <button type="button" class="subtab-btn" data-subpane="vid-merge">Merge Clips</button>
+              <button type="button" class="subtab-btn" data-subpane="vid-mix">Mix / Replace Audio</button>
+              <button type="button" class="subtab-btn" data-subpane="vid-frames">Frames &amp; Sheet</button>
+              <button type="button" class="subtab-btn" data-subpane="vid-slideshow">Image Slideshow</button>
+            </div>
+
+            <div class="subpane active" id="vid-autocut">
+              <h3>Auto-Cut Silence (Talking-Head Editor)</h3>
+              <p class="muted">Inspired by <code>ai-video-editor</code>: strips dead pauses automatically and normalizes loudness to YouTube &minus;14 LUFS.</p>
+              <form data-async-endpoint="/api/video/autocut" enctype="multipart/form-data">
+                <label>Upload video file</label>
+                <input type="file" name="video_file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*">
+                <label>Or paste a video URL (or loaded <code>local://</code> ref)</label>
+                <input type="text" name="source_url" placeholder="https://... (leave blank if uploading a file)" value="{{ video.url if video else '' }}">
+                <div class="row-3">
+                  <div>
+                    <label>Pace</label>
+                    <select name="pace">
+                      <option value="natural" selected>Natural (0.30s pad)</option>
+                      <option value="tight">Tight (0.15s pad)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Silence threshold (dB)</label>
+                    <input type="number" name="noise_db" value="-32" min="-60" max="-15" step="1">
+                  </div>
+                  <div>
+                    <label>Min silence (sec)</label>
+                    <input type="number" name="min_silence" value="0.5" min="0.2" max="5" step="0.1">
+                  </div>
+                </div>
+                <label class="checkbox-row"><input type="checkbox" name="normalize_lufs" value="1" checked><span>Normalize voice loudness to &minus;14 LUFS (YouTube standard)</span></label>
+                <button type="submit" class="btn-secondary">Auto-Cut Silences</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="vid-transform">
+              <h3>Convert, Compress, Resize, Trim &amp; Speed</h3>
+              <form data-async-endpoint="/api/video/transform" enctype="multipart/form-data">
+                <label>Upload video file</label>
+                <input type="file" name="video_file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*" required>
+                <div class="row-4">
+                  <div>
+                    <label>Format</label>
+                    <select name="out_format">
+                      <option value="mp4" selected>MP4</option>
+                      <option value="webm">WEBM</option>
+                      <option value="mov">MOV</option>
+                      <option value="mkv">MKV</option>
+                      <option value="gif">GIF</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Resolution</label>
+                    <select name="resolution">
+                      <option value="keep" selected>Original</option>
+                      <option value="1080">1080p</option>
+                      <option value="720">720p</option>
+                      <option value="480">480p</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Quality / Size</label>
+                    <select name="compress">
+                      <option value="high">High (CRF 18)</option>
+                      <option value="balanced" selected>Balanced (CRF 23)</option>
+                      <option value="small">Small File (CRF 30)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Speed</label>
+                    <select name="speed">
+                      <option value="0.5">0.5&times; Slow</option>
+                      <option value="0.75">0.75&times;</option>
+                      <option value="1.0" selected>1.0&times; Normal</option>
+                      <option value="1.25">1.25&times;</option>
+                      <option value="1.5">1.5&times;</option>
+                      <option value="2.0">2.0&times; Fast</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div><label>Start time (optional)</label><input type="text" name="start_time" placeholder="e.g. 00:05"></div>
+                  <div><label>End time (optional)</label><input type="text" name="end_time" placeholder="e.g. 00:45"></div>
+                </div>
+                <div class="row-3">
+                  <label class="checkbox-row"><input type="checkbox" name="mute" value="1"><span>Mute / strip audio</span></label>
+                  <label class="checkbox-row"><input type="checkbox" name="reverse" value="1"><span>Reverse clip</span></label>
+                  <label class="checkbox-row"><input type="checkbox" name="normalize_lufs" value="1"><span>Normalize &minus;14 LUFS</span></label>
+                </div>
+                <button type="submit">Process Video</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="vid-merge">
+              <h3>Merge / Join Multiple Videos</h3>
+              <p class="muted">Upload 2&ndash;8 clips; automatically normalizes resolution, FPS, and audio before joining.</p>
+              <form data-async-endpoint="/api/video/merge" enctype="multipart/form-data">
+                <label>Select video files (2&ndash;8 clips, in order)</label>
+                <input type="file" name="video_files" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*" multiple required>
+                <label>Output aspect ratio</label>
+                <select name="aspect">
+                  <option value="16:9" selected>16:9 Landscape (1280&times;720)</option>
+                  <option value="9:16">9:16 Vertical (720&times;1280)</option>
+                  <option value="1:1">1:1 Square (1080&times;1080)</option>
+                </select>
+                <button type="submit" class="btn-violet">Merge Videos</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="vid-mix">
+              <h3>Mix or Replace Audio Track on Video</h3>
+              <form data-async-endpoint="/api/video/mix-audio" enctype="multipart/form-data">
+                <div class="row">
+                  <div><label>Video file</label><input type="file" name="video_file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*" required></div>
+                  <div><label>Audio file (music / voiceover)</label><input type="file" name="audio_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required></div>
+                </div>
+                <div class="row-3">
+                  <div>
+                    <label>Mode</label>
+                    <select name="mode">
+                      <option value="mix" selected>Mix with original audio</option>
+                      <option value="replace">Replace original audio</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Original vol</label><span class="val-badge" id="mix-orig-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="orig_vol" min="0" max="2" step="0.05" value="1.0" data-badge="mix-orig-val">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Added audio vol</label><span class="val-badge" id="mix-mus-val">0.35</span></div>
+                    <input type="range" class="studio-slider" name="music_vol" min="0.05" max="2" step="0.05" value="0.35" data-badge="mix-mus-val">
+                  </div>
+                </div>
+                <button type="submit" class="btn-emerald">Apply Audio Track</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="vid-frames">
+              <h3>Extract Frames &amp; Contact Sheet</h3>
+              <form data-async-endpoint="/api/video/frames" enctype="multipart/form-data">
+                <label>Video file</label>
+                <input type="file" name="video_file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*" required>
+                <label>Number of evenly spaced frames</label>
+                <select name="count">
+                  <option value="4">4 frames</option>
+                  <option value="6" selected>6 frames</option>
+                  <option value="9">9 frames</option>
+                  <option value="12">12 frames</option>
+                </select>
+                <button type="submit" class="btn-amber">Extract Frames + Sheet</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="vid-slideshow">
+              <h3>Image-to-Video Slideshow (Ken Burns)</h3>
+              <p class="muted">Turn multiple images into a smooth MP4 with blurred backdrop fill, gentle zoom, and optional background audio.</p>
+              <form data-async-endpoint="/api/video/slideshow" enctype="multipart/form-data">
+                <label>Select images (1&ndash;20 images)</label>
+                <input type="file" name="image_files" accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" multiple required>
+                <label>Optional background audio / voiceover</label>
+                <input type="file" name="audio_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*">
+                <div class="row">
+                  <div><label>Seconds per slide</label><input type="number" name="seconds_per_slide" value="3" min="1" max="15" step="0.5"></div>
+                  <div>
+                    <label>Aspect ratio</label>
+                    <select name="aspect">
+                      <option value="16:9" selected>16:9 Landscape</option>
+                      <option value="9:16">9:16 Vertical (Shorts)</option>
+                      <option value="1:1">1:1 Square</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="checkbox-row"><input type="checkbox" name="ken_burns" value="1" checked><span>Smooth Ken Burns slow zoom</span></label>
+                <button type="submit" class="btn-secondary">Render Slideshow MP4</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 3. AUDIO LAB (TTS, Whisper, EQ/Convert, Mix, Visualizer) -->
+        <!-- ======================================================= -->
+        <div class="studio-pane" id="studio-audio">
+          <div class="card">
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" data-subpane="aud-tts">AI Voiceover (TTS)</button>
+              <button type="button" class="subtab-btn" data-subpane="aud-whisper">Transcribe (Whisper)</button>
+              <button type="button" class="subtab-btn" data-subpane="aud-edit">Convert / EQ / Trim</button>
+              <button type="button" class="subtab-btn" data-subpane="aud-mix">Mix / Join Audio</button>
+              <button type="button" class="subtab-btn" data-subpane="aud-viz">Waveform Video</button>
+            </div>
+
+            <div class="subpane active" id="aud-tts">
+              <h3>AI Voiceover Generator (Edge-TTS + Offline Fallback)</h3>
+              <p class="muted">Generate natural English, Hindi, Spanish, or French narration for Shorts, explainers, and videos &mdash; $0 free.</p>
+              <form data-async-endpoint="/api/audio/tts">
+                <label for="tts_text">Script / text to speak (max 5,000 chars)</label>
+                <textarea name="text" id="tts_text" placeholder="Type your voiceover script here..." required></textarea>
+                <div class="row">
+                  <div>
+                    <label>Voice</label>
+                    <select name="voice">
+                      {% for v in tts_voices %}
+                        <option value="{{ v.id }}">{{ v.label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Format</label>
+                    <select name="out_format">
+                      <option value="mp3" selected>MP3</option>
+                      <option value="wav">WAV</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div>
+                    <div class="label-row"><label>Speed adjustment</label><span class="val-badge" id="tts-rate-val">0%</span></div>
+                    <input type="range" class="studio-slider" name="rate_pct" min="-40" max="40" step="5" value="0" data-badge="tts-rate-val" data-suffix="%">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Pitch shift</label><span class="val-badge" id="tts-pitch-val">0Hz</span></div>
+                    <input type="range" class="studio-slider" name="pitch_hz" min="-20" max="20" step="2" value="0" data-badge="tts-pitch-val" data-suffix="Hz">
+                  </div>
+                </div>
+                <button type="submit" class="btn-emerald">Generate Voiceover</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="aud-whisper">
+              <h3>Local Whisper Speech-to-Text (.txt &amp; .srt)</h3>
+              <p class="muted">Runs locally with <code>faster-whisper</code> (no API key). First run downloads the selected model once.</p>
+              <form data-async-endpoint="/api/audio/transcribe" enctype="multipart/form-data">
+                <label>Audio or video file</label>
+                <input type="file" name="media_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.mov,.mkv,.webm,audio/*,video/*" required>
+                <div class="row">
+                  <div>
+                    <label>Language</label>
+                    <select name="language">
+                      <option value="auto" selected>Auto Detect</option>
+                      <option value="en">English</option>
+                      <option value="hi">Hindi</option>
+                      <option value="es">Spanish</option>
+                      <option value="fr">French</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Model size</label>
+                    <select name="model_size">
+                      <option value="tiny" selected>tiny (fastest, ~75 MB)</option>
+                      <option value="base">base (balanced, ~145 MB)</option>
+                      <option value="small">small (accurate, ~480 MB)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-secondary">Transcribe Locally</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="aud-edit">
+              <h3>Audio Converter, Trimmer, EQ &amp; Loudness Lab</h3>
+              <form data-async-endpoint="/api/audio/process" enctype="multipart/form-data">
+                <label>Audio or video file (extracts audio automatically from video)</label>
+                <input type="file" name="audio_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.mov,.mkv,.webm,audio/*,video/*" required>
+                <div class="row-3">
+                  <div>
+                    <label>Output format</label>
+                    <select name="out_format">
+                      <option value="mp3" selected>MP3</option>
+                      <option value="wav">WAV</option>
+                      <option value="m4a">M4A</option>
+                      <option value="ogg">OGG</option>
+                      <option value="flac">FLAC</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Bitrate</label>
+                    <select name="bitrate">
+                      <option value="128k">128 kbps</option>
+                      <option value="192k" selected>192 kbps</option>
+                      <option value="256k">256 kbps</option>
+                      <option value="320k">320 kbps</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>EQ Preset</label>
+                    <select name="eq_preset">
+                      {% for k, label in eq_presets.items() %}
+                        <option value="{{ k }}">{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="row-4">
+                  <div><label>Start (opt)</label><input type="text" name="start_time" placeholder="00:00"></div>
+                  <div><label>End (opt)</label><input type="text" name="end_time" placeholder="01:00"></div>
+                  <div><label>Fade in (s)</label><input type="number" name="fade_in" value="0" min="0" max="15" step="0.5"></div>
+                  <div><label>Fade out (s)</label><input type="number" name="fade_out" value="0" min="0" max="15" step="0.5"></div>
+                </div>
+                <div class="row">
+                  <div>
+                    <div class="label-row"><label>Speed</label><span class="val-badge" id="aud-spd-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="speed" min="0.5" max="2" step="0.05" value="1.0" data-badge="aud-spd-val" data-suffix="x">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Volume</label><span class="val-badge" id="aud-vol-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="volume" min="0.1" max="3" step="0.1" value="1.0" data-badge="aud-vol-val" data-suffix="x">
+                  </div>
+                </div>
+                <label class="checkbox-row"><input type="checkbox" name="normalize_lufs" value="1"><span>Normalize loudness to &minus;14 LUFS</span></label>
+                <button type="submit">Process Audio</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="aud-mix">
+              <h3>Mix or Join Two Audio Tracks</h3>
+              <form data-async-endpoint="/api/audio/mix" enctype="multipart/form-data">
+                <div class="row">
+                  <div><label>Track A (main / voice)</label><input type="file" name="audio_a" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required></div>
+                  <div><label>Track B (music / second clip)</label><input type="file" name="audio_b" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required></div>
+                </div>
+                <div class="row">
+                  <div>
+                    <label>Mode</label>
+                    <select name="mode">
+                      <option value="mix" selected>Mix together (loops Track B)</option>
+                      <option value="concat">Join end-to-end (A then B)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Output format</label>
+                    <select name="out_format">
+                      <option value="mp3" selected>MP3</option>
+                      <option value="wav">WAV</option>
+                      <option value="m4a">M4A</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div>
+                    <div class="label-row"><label>Track A volume</label><span class="val-badge" id="mxa-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="vol_a" min="0.1" max="2" step="0.05" value="1.0" data-badge="mxa-val">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Track B volume</label><span class="val-badge" id="mxb-val">0.35</span></div>
+                    <input type="range" class="studio-slider" name="vol_b" min="0.05" max="2" step="0.05" value="0.35" data-badge="mxb-val">
+                  </div>
+                </div>
+                <button type="submit" class="btn-violet">Combine Audio</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="aud-viz">
+              <h3>Audio Waveform Visualizer Video (MP4)</h3>
+              <p class="muted">Turn any podcast clip, voiceover, or song into a shareable MP4 visualizer.</p>
+              <form data-async-endpoint="/api/audio/visualizer" enctype="multipart/form-data">
+                <label>Audio file</label>
+                <input type="file" name="audio_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required>
+                <label>Title displayed on video (optional)</label>
+                <input type="text" name="title" maxlength="50" placeholder="e.g. Episode 01 — Highlights">
+                <div class="row-3">
+                  <div>
+                    <label>Wave style</label>
+                    <select name="style">
+                      <option value="bars" selected>Bars (p2p)</option>
+                      <option value="line">Centered Line</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Aspect ratio</label>
+                    <select name="aspect">
+                      <option value="16:9" selected>16:9 Landscape</option>
+                      <option value="9:16">9:16 Vertical</option>
+                      <option value="1:1">1:1 Square</option>
+                    </select>
+                  </div>
+                  <div><label>Accent color</label><input type="color" name="color" value="#38bdf8"></div>
+                </div>
+                <button type="submit" class="btn-amber">Render Visualizer MP4</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 4. IMAGE LAB (Edit, Grade, Thumbnail, Tile, Collage)     -->
+        <!-- ======================================================= -->
+        <div class="studio-pane" id="studio-image">
+          <div class="card">
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" data-subpane="img-edit">Edit / Grade / Thumbnail</button>
+              <button type="button" class="subtab-btn" data-subpane="img-seamless">Seamless Texture Tile</button>
+              <button type="button" class="subtab-btn" data-subpane="img-collage">Grid Collage Builder</button>
+            </div>
+
+            <div class="subpane active" id="img-edit">
+              <h3>Resize, Convert, Cinematic Grade &amp; Thumbnail Designer</h3>
+              <form data-async-endpoint="/api/image/process" enctype="multipart/form-data">
+                <label>Image file</label>
+                <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.bmp,.gif,.tiff,image/*" required>
+                <div class="row-3">
+                  <div>
+                    <label>Social preset</label>
+                    <select name="preset">
+                      {% for k, p in image_presets.items() %}
+                        <option value="{{ k }}">{{ p.label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Fit mode</label>
+                    <select name="fit_mode">
+                      <option value="cover" selected>Cover (crop to fill)</option>
+                      <option value="contain">Contain (blur pad)</option>
+                      <option value="stretch">Stretch exact</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Output format</label>
+                    <select name="out_format">
+                      <option value="png" selected>PNG</option>
+                      <option value="jpg">JPG</option>
+                      <option value="webp">WEBP</option>
+                      <option value="bmp">BMP</option>
+                      <option value="ico">ICO (Favicon)</option>
+                      <option value="pdf">PDF</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row-4">
+                  <div><label>Custom W (opt)</label><input type="number" name="width" min="16" max="4096" placeholder="px"></div>
+                  <div><label>Custom H (opt)</label><input type="number" name="height" min="16" max="4096" placeholder="px"></div>
+                  <div>
+                    <label>Rotate</label>
+                    <select name="rotate">
+                      <option value="0" selected>0&deg;</option>
+                      <option value="90">90&deg; CW</option>
+                      <option value="180">180&deg;</option>
+                      <option value="270">270&deg; CW</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Quality</label><span class="val-badge" id="img-q-val">88</span></div>
+                    <input type="range" class="studio-slider" name="quality" min="20" max="100" value="88" data-badge="img-q-val">
+                  </div>
+                </div>
+
+                <label>Color grade / filter</label>
+                <select name="filter_name">
+                  {% for k, label in image_filters.items() %}
+                    <option value="{{ k }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <div class="row-4">
+                  <div>
+                    <div class="label-row"><label>Bright</label><span class="val-badge" id="img-br-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="brightness" min="0.3" max="2.0" step="0.05" value="1.0" data-badge="img-br-val">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Contrast</label><span class="val-badge" id="img-ct-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="contrast" min="0.3" max="2.0" step="0.05" value="1.0" data-badge="img-ct-val">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Color</label><span class="val-badge" id="img-sa-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="saturation" min="0.0" max="2.0" step="0.05" value="1.0" data-badge="img-sa-val">
+                  </div>
+                  <div>
+                    <div class="label-row"><label>Sharp</label><span class="val-badge" id="img-sh-val">1.0</span></div>
+                    <input type="range" class="studio-slider" name="sharpness" min="0.0" max="3.0" step="0.1" value="1.0" data-badge="img-sh-val">
+                  </div>
+                </div>
+
+                <hr class="divider">
+                <h4>Optional Thumbnail / Banner Overlay</h4>
+                <div class="row-3">
+                  <div><label>Headline</label><input type="text" name="headline" maxlength="80" placeholder="e.g. STOP DOING THIS"></div>
+                  <div><label>Subtitle</label><input type="text" name="subtitle" maxlength="120" placeholder="Short hook line"></div>
+                  <div><label>Corner Badge</label><input type="text" name="badge_text" maxlength="28" placeholder="e.g. NEW / EP 01"></div>
+                </div>
+                <div class="row">
+                  <div><label>Badge accent color</label><input type="color" name="accent_color" value="#6366f1"></div>
+                  <label class="checkbox-row" style="margin-top: 24px;"><input type="checkbox" name="flip_h" value="1"><span>Flip horizontally (mirror)</span></label>
+                </div>
+                <button type="submit" class="btn-amber">Process Image</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="img-seamless">
+              <h3>Seamless Tileable Texture Generator</h3>
+              <p class="muted">Inspired by <code>scenario-textures</code>: creates a mirror-seamless square PNG plus a 2&times;2 tiling proof preview.</p>
+              <form data-async-endpoint="/api/image/seamless" enctype="multipart/form-data">
+                <label>Source texture image</label>
+                <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" required>
+                <label>Output tile size (pixels)</label>
+                <select name="size">
+                  <option value="256">256&times;256</option>
+                  <option value="512" selected>512&times;512</option>
+                  <option value="1024">1024&times;1024</option>
+                </select>
+                <button type="submit" class="btn-emerald">Generate Seamless Tile</button>
+              </form>
+            </div>
+
+            <div class="subpane" id="img-collage">
+              <h3>Grid Collage Builder (2&ndash;9 Images)</h3>
+              <form data-async-endpoint="/api/image/collage" enctype="multipart/form-data">
+                <label>Select 2&ndash;9 images</label>
+                <input type="file" name="image_files" accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" multiple required>
+                <div class="row-4">
+                  <div><label>Columns</label><select name="cols"><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></div>
+                  <div><label>Cell size (px)</label><input type="number" name="cell_size" value="480" min="160" max="800" step="20"></div>
+                  <div><label>Gap (px)</label><input type="number" name="gap" value="12" min="0" max="40"></div>
+                  <div><label>Background</label><input type="color" name="bg_color" value="#0f172a"></div>
+                </div>
+                <button type="submit" class="btn-violet">Build Collage PNG</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 5. SKILLS HUB (All installed video/audio/image skills)   -->
+        <!-- ======================================================= -->
+        <div class="studio-pane" id="studio-skills">
+          <div class="card">
+            <h3>Your Installed Media Skills</h3>
+            <p class="muted">Live detection from <code>~/.gemini/config/skills/</code> with presets, desktop launch, and prompt generator.</p>
+
+            <div class="skills-grid">
+              <div class="skill-card">
+                <div class="skill-card-head">
+                  <h4>AI Video Editor</h4>
+                  <span class="badge {% if skills.ai_video_editor.installed %}ok{% else %}warn{% endif %}">{{ 'Installed' if skills.ai_video_editor.installed else 'Missing' }}</span>
+                </div>
+                <p class="muted">Talking-head silence &amp; mistake cutter + 7 Nafay 3D motion-graphics styles (EN/HI).</p>
+                <div class="skill-pills">
+                  {% for s in skills.ai_video_editor.styles %}
+                    <span class="skill-pill">{{ s.title }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="skill-card">
+                <div class="skill-card-head">
+                  <h4>Faceless Shorts</h4>
+                  <span class="badge {% if skills.faceless_shorts.installed %}ok{% else %}warn{% endif %}">{{ 'Installed' if skills.faceless_shorts.installed else 'Missing' }}</span>
+                </div>
+                <p class="muted">Code-drawn 9:16 narrated Shorts with Kokoro AI voice &amp; word-synced captions.</p>
+                <div class="skill-pills">
+                  {% for s in skills.faceless_shorts.styles %}
+                    <span class="skill-pill">{{ s.title }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="skill-card">
+                <div class="skill-card-head">
+                  <h4>Cinematic Film</h4>
+                  <span class="badge {% if skills.cinematic_film.installed %}ok{% else %}warn{% endif %}">{{ 'Installed' if skills.cinematic_film.installed else 'Missing' }}</span>
+                </div>
+                <p class="muted">Documentary &amp; explainer films with continuous camera moves, maps, SFX &amp; captions.</p>
+                <div class="skill-pills">
+                  {% for look in skills.cinematic_film.looks %}
+                    <span class="skill-pill">{{ look.title }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="skill-card">
+                <div class="skill-card-head">
+                  <h4>SAM Stickman Animation</h4>
+                  <span class="badge {% if skills.sam_stickman.installed %}ok{% else %}warn{% endif %}">{{ 'Ready' if skills.sam_stickman.installed else 'Not Found' }}</span>
+                </div>
+                <p class="muted">2D Qt6/C++ frame-by-frame stick figure rigging, IK, onion skinning &amp; .stk/.nodes conversion.</p>
+                {% if skills.sam_stickman.installed %}
+                  <button type="button" id="launch-sam-btn" class="btn-secondary" style="margin-top: 10px; padding: 9px;">Launch SAM Desktop App</button>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="skill-card" style="margin-top: 14px;">
+              <div class="skill-card-head">
+                <h4>Scenario MCP Suite (Image, Video, Audio, Textures, Skyboxes, Sonilo)</h4>
+                <span class="badge {% if skills.scenario.installed %}ok{% else %}warn{% endif %}">{{ skills.scenario.count }} skills</span>
+              </div>
+              <div class="skill-pills">
+                {% for s in skills.scenario.skills %}
+                  <span class="skill-pill">{{ s }}</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <hr class="divider">
+            <h4>Skill Workflow &amp; Prompt Builder</h4>
+            <p class="muted">Generate a structured brief &amp; CLI command following the exact rules of your selected skill.</p>
+            <form id="skill-prompt-form">
+              <div class="row">
+                <div>
+                  <label>Skill</label>
+                  <select name="skill_type">
+                    <option value="ai-video-editor">AI Video Editor</option>
+                    <option value="faceless-shorts">Faceless Shorts</option>
+                    <option value="cinematic-film">Cinematic Film</option>
+                    <option value="scenario" selected>Scenario MCP (AI Media)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Style / Lane</label>
+                  <select name="style">
+                    <optgroup label="Scenario Lanes">
+                      <option value="txt2img" selected>txt2img (Image)</option>
+                      <option value="img2img">img2img (Edit / Inpaint)</option>
+                      <option value="txt2video">txt2video (Video)</option>
+                      <option value="img2video">img2video (Animate Still)</option>
+                      <option value="txt2audio">txt2audio (Music / SFX / TTS)</option>
+                      <option value="textures">Seamless Texture</option>
+                      <option value="skyboxes">360 Skybox</option>
+                      <option value="sonilo">Sonilo Video Score</option>
+                    </optgroup>
+                    <optgroup label="AI Video Editor">
+                      <option value="warm-canvas">warm-canvas</option>
+                      <option value="creator-motion-graphics">creator-motion-graphics</option>
+                      <option value="clean-tech">clean-tech</option>
+                      <option value="data-story">data-story</option>
+                      <option value="chalk-talk">chalk-talk</option>
+                    </optgroup>
+                    <optgroup label="Faceless Shorts">
+                      <option value="deep-dive">deep-dive</option>
+                      <option value="night-file">night-file</option>
+                      <option value="inside-out">inside-out</option>
+                      <option value="stick-story">stick-story</option>
+                      <option value="paper-atlas">paper-atlas</option>
+                      <option value="tall-tale">tall-tale</option>
+                    </optgroup>
+                    <optgroup label="Cinematic Film">
+                      <option value="wall">wall</option>
+                      <option value="studio">studio</option>
+                      <option value="blueprint">blueprint</option>
+                      <option value="night">night</option>
+                    </optgroup>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div><label>Topic / Subject</label><input type="text" name="topic" placeholder="e.g. What happens if you stop sleeping" required></div>
+                <div><label>Language</label><select name="language"><option value="en" selected>English</option><option value="hi">Hindi</option><option value="auto">Auto / Mixed</option></select></div>
+              </div>
+              <label>Extra notes (optional)</label>
+              <input type="text" name="extra" placeholder="Mood, camera move, aspect ratio, pacing...">
+              <button type="submit" class="btn-violet">Build Brief &amp; Command</button>
+            </form>
+            <div id="skill-prompt-output" class="hidden" style="margin-top: 14px;"></div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 6. UNIFIED OUTPUTS LIBRARY                              -->
+        <!-- ======================================================= -->
+        <div class="studio-pane" id="studio-library">
+          <div class="card">
+            <div class="history-header">
+              <h3 style="margin: 0;">Outputs Library</h3>
+              <button type="button" class="btn-inline" id="refresh-library-btn">Refresh</button>
+            </div>
+            <p class="muted">{% if current_user %}Showing outputs saved privately to {{ current_user.email }}.{% else %}All processed videos, audio files, voiceovers, transcripts, images, textures, and slideshows generated in the last 2 hours.{% endif %}</p>
+            <div id="outputs-library-list" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- 7. ACCOUNT, PROFILE & SETTINGS                          -->
+        <!-- ======================================================= -->
+        <div class="studio-pane" id="studio-account">
+          <div class="card">
+            <div id="account-toast" class="account-toast hidden" role="status" aria-live="polite"></div>
+
+            {% if not current_user %}
+              <h3>Sign in to your Studio Account</h3>
+              <p class="muted">Save your profile, personal Gemini API key (encrypted), theme, default studio presets, and private Outputs Library across sessions.</p>
+
+              {% if auth_error_notice %}
+                <div class="error" style="margin-top: 12px;">{{ auth_error_notice }}</div>
+              {% endif %}
+
+              <a href="{{ url_for('auth_google_login') }}" class="google-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.6z"/>
+                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3C3.1 21.4 7.2 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4v-3H1.1C.4 8.1 0 10 0 12s.4 3.9 1.1 5.4l4-3z"/>
+                  <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.2 0 3.1 2.6 1.1 6.6l4 3c1-2.9 3.7-4.8 6.9-4.8z"/>
+                </svg>
+                Continue with Google
+              </a>
+
+              {% if not google_oauth_configured %}
+                <div class="setup-box">
+                  <strong>Google OAuth Setup Needed (one-time)</strong>
+                  <p style="margin: 6px 0;">To enable live Google Sign-In, create an OAuth 2.0 Web Client in Google Cloud Console with this exact redirect URI:</p>
+                  <code id="oauth-redirect-code">{{ google_redirect_uri }}</code>
+                  <p style="margin: 8px 0 4px;">Then copy <code>.env.example</code> to <code>.env</code> and set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>, and restart <code>python app.py</code>.</p>
+                </div>
+              {% endif %}
+
+              <hr class="divider">
+              <h4>Quick Local Profile (Instant Testing)</h4>
+              <p class="muted">Try profile, encrypted Gemini key storage, themes, and personal settings right now before configuring Google Cloud OAuth.</p>
+              <form id="local-login-form">
+                <div class="row">
+                  <div><label for="local_login_name">Display name</label><input type="text" id="local_login_name" name="name" placeholder="e.g. Hariom" required></div>
+                  <div><label for="local_login_email">Email address</label><input type="text" id="local_login_email" name="email" placeholder="you@gmail.com" required></div>
+                </div>
+                <button type="submit" class="btn-secondary">Sign in with Local Profile</button>
+              </form>
+            {% else %}
+              <div class="profile-banner">
+                <div class="profile-identity">
+                  {% if current_user.picture %}
+                    <img src="{{ current_user.picture }}" alt="{{ current_user.name }}" class="avatar-lg">
+                  {% else %}
+                    <span class="avatar-fallback avatar-lg" aria-hidden="true">{{ current_user.name[0]|upper }}</span>
+                  {% endif %}
+                  <div>
+                    <h3 style="margin: 0;">{{ current_user.name }}</h3>
+                    <p class="muted" style="margin: 2px 0 6px;">{{ current_user.email }}</p>
+                    <span class="badge {{ 'ok' if current_user.provider == 'google' else '' }}" style="margin: 0;">{{ 'Google Account' if current_user.provider == 'google' else 'Local Profile' }}</span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" id="export-settings-btn" class="btn-inline">Export Settings</button>
+                  <button type="button" id="logout-btn" class="btn-inline btn-danger">Sign Out</button>
+                </div>
+              </div>
+
+              <form id="profile-update-form">
+                <h4>Profile</h4>
+                <div class="agent-conn-row">
+                  <input type="text" id="profile-name-input" name="name" value="{{ current_user.name }}" maxlength="80" aria-label="Display name" required>
+                  <button type="submit" class="btn-secondary">Save Name</button>
+                </div>
+              </form>
+
+              <hr class="divider">
+
+              <h4>Personal Google Gemini API Key (Encrypted at Rest)</h4>
+              <p class="muted">Stored with Fernet encryption on your profile so the AI Studio Agent remembers your own Gemini account automatically after signing in.</p>
+              <div class="agent-conn-bar" style="margin-top: 10px;">
+                <div id="acct-gemini-status" style="margin-bottom: 8px;">
+                  {% if agent_connected %}
+                    <span class="badge ok" style="margin: 0;">Saved &middot; {{ agent_masked_key }}</span>
+                  {% else %}
+                    <span class="badge warn" style="margin: 0;">Not Connected</span>
+                  {% endif %}
+                </div>
+                <form id="acct-gemini-form">
+                  <div class="agent-conn-row">
+                    <input type="password" id="acct-gemini-input" name="api_key" placeholder="Paste new Gemini API key to save or replace...">
+                    <button type="submit" class="btn-emerald">Save Key</button>
+                  </div>
+                </form>
+                {% if agent_connected %}
+                  <button type="button" id="acct-gemini-delete-btn" class="btn-inline btn-danger" style="margin-top: 10px;">Remove Saved Key</button>
+                {% endif %}
+              </div>
+
+              <hr class="divider">
+
+              <form id="settings-form">
+                <h4>Studio Preferences</h4>
+                <p class="muted">Applied automatically across Shorts, Video Lab, Audio Lab, and the AI Agent.</p>
+                <div class="row-3">
+                  <div>
+                    <label for="set_aspect">Default Shorts Aspect</label>
+                    <select name="default_aspect" id="set_aspect">
+                      <option value="vertical_blur" {% if user_settings.default_aspect == 'vertical_blur' %}selected{% endif %}>9:16 Blur Background</option>
+                      <option value="vertical" {% if user_settings.default_aspect == 'vertical' %}selected{% endif %}>9:16 Center Crop</option>
+                      <option value="original" {% if user_settings.default_aspect == 'original' %}selected{% endif %}>Keep Original Shape</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="set_clip_len">Default Clip Length</label>
+                    <select name="default_clip_length" id="set_clip_len">
+                      <option value="15" {% if user_settings.default_clip_length == 15 %}selected{% endif %}>15 seconds</option>
+                      <option value="30" {% if user_settings.default_clip_length == 30 %}selected{% endif %}>30 seconds</option>
+                      <option value="60" {% if user_settings.default_clip_length == 60 %}selected{% endif %}>60 seconds</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="set_quality">Default Download Quality</label>
+                    <select name="default_quality" id="set_quality">
+                      <option value="best" {% if user_settings.default_quality == 'best' %}selected{% endif %}>Best Available</option>
+                      <option value="1080" {% if user_settings.default_quality == '1080' %}selected{% endif %}>1080p</option>
+                      <option value="720" {% if user_settings.default_quality == '720' %}selected{% endif %}>720p</option>
+                      <option value="mp3" {% if user_settings.default_quality == 'mp3' %}selected{% endif %}>MP3 Audio</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row-3">
+                  <div>
+                    <label for="set_model">Default Gemini Model</label>
+                    <select name="default_model" id="set_model">
+                      {% for m in agent_models %}
+                        <option value="{{ m.id }}" {% if user_settings.default_model == m.id %}selected{% endif %}>{{ m.label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="set_tts">Default TTS Voice</label>
+                    <select name="default_tts_voice" id="set_tts">
+                      {% for v in tts_voices %}
+                        <option value="{{ v.id }}" {% if user_settings.default_tts_voice == v.id %}selected{% endif %}>{{ v.label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="set_lang">Default Language</label>
+                    <select name="default_language" id="set_lang">
+                      <option value="auto" {% if user_settings.default_language == 'auto' %}selected{% endif %}>Auto Detect</option>
+                      <option value="en" {% if user_settings.default_language == 'en' %}selected{% endif %}>English</option>
+                      <option value="hi" {% if user_settings.default_language == 'hi' %}selected{% endif %}>Hindi</option>
+                      <option value="es" {% if user_settings.default_language == 'es' %}selected{% endif %}>Spanish</option>
+                      <option value="fr" {% if user_settings.default_language == 'fr' %}selected{% endif %}>French</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label>Studio Accent Theme</label>
+                <input type="hidden" name="accent_theme" id="set_theme_input" value="{{ user_settings.accent_theme }}">
+                <div class="theme-swatches">
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'pink_blue' %}active{% endif %}" data-theme-pick="pink_blue">Pink &amp; Blue</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'indigo_cyan' %}active{% endif %}" data-theme-pick="indigo_cyan">Indigo &amp; Cyan</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'emerald_teal' %}active{% endif %}" data-theme-pick="emerald_teal">Emerald &amp; Teal</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'amber_rose' %}active{% endif %}" data-theme-pick="amber_rose">Amber &amp; Rose</button>
+                </div>
+
+                <div class="row">
+                  <label class="checkbox-row"><input type="checkbox" name="default_caption_burn" value="1" {% if user_settings.default_caption_burn %}checked{% endif %}><span>Burn captions by default</span></label>
+                  <label class="checkbox-row"><input type="checkbox" name="default_lufs" value="1" {% if user_settings.default_lufs %}checked{% endif %}><span>Normalize audio to &minus;14 LUFS by default</span></label>
+                </div>
+                <div class="row">
+                  <label class="checkbox-row"><input type="checkbox" name="auto_scroll_results" value="1" {% if user_settings.auto_scroll_results %}checked{% endif %}><span>Auto-scroll to results</span></label>
+                  <label class="checkbox-row"><input type="checkbox" name="reduced_motion" value="1" {% if user_settings.reduced_motion %}checked{% endif %}><span>Reduced motion mode</span></label>
+                </div>
+                <button type="submit" class="btn-secondary">Save Studio Settings</button>
+              </form>
+
+              <hr class="divider">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <span class="muted">Delete your account profile, saved settings, and encrypted Gemini key from this server.</span>
+                <button type="button" id="delete-account-btn" class="btn-inline btn-danger">Delete Account</button>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Scroll-Animated Feature Sections -->
+    <section class="features-wrapper" id="features">
+      <div class="section-head reveal">
+        <span class="section-kicker">Complete Media Ecosystem</span>
+        <h2>Every feature gets its own dedicated showcase</h2>
+        <p>Click any section link to jump straight into that live tool inside the studio.</p>
+      </div>
+
+      <article class="feature-band reverse" id="feat-agent">
+        <div class="feature-copy reveal-right">
+          <span class="feature-num violet">00 &middot; AI Studio Agent</span>
+          <h3>Talk to a Higgsfield-style agent powered by your Gemini account</h3>
+          <p>Connect your own Google Gemini API key from Google AI Studio and command the entire studio in plain language &mdash; with live tool execution, Nano Banana image generation, Omni 1.2 video generation, and inline playable results.</p>
+          <ul class="feature-points">
+            <li>Uses your own Google Gemini account &amp; quota (stored only in session).</li>
+            <li>Model picker: Gemini 3.8 Flash, Gemini 4 Argon/Carbon, Flash-Lite &amp; account models.</li>
+            <li>Attach videos, audio, or images and watch live tool progress directly inside chat.</li>
+          </ul>
+          <a href="#studio" class="try-link" data-jump-studio="studio-agent">Talk to Agent &rarr;</a>
+        </div>
+        <div class="feature-visual reveal-left">
+          <div class="visual-card mini-grid">
+            <div class="mini-tile"><strong>Nano Banana 2.1</strong><span>AI image gen &amp; editing</span></div>
+            <div class="mini-tile"><strong>Omni 1.2 Flash</strong><span>3s&ndash;15s AI video + audio</span></div>
+            <div class="mini-tile"><strong>20 Studio Tools</strong><span>Shorts, Whisper, TTS, Image</span></div>
+            <div class="mini-tile"><strong>Your Account</strong><span>Isolated session API key</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature-band" id="feat-shorts">
+        <div class="feature-copy reveal-left">
+          <span class="feature-num sky">01 &middot; Shorts &amp; Downloads</span>
+          <h3>Download links, slice 9:16 Shorts &amp; build GIFs</h3>
+          <p>Everything from the original app stays intact: quality picker, MP3 extract, thumbnail &amp; transcript download, blur-background 9:16 Shorts, dual-handle range slider, chapter picker, hook banners, burned-in captions, and GIF export.</p>
+          <ul class="feature-points">
+            <li>9:16 Blur Background, Center Crop, or Original framing.</li>
+            <li>Hook banner with <code>{n}</code> numbering + auto/uploaded captions.</li>
+            <li>Dual-handle timeline slider &amp; ZIP batch download.</li>
+          </ul>
+          <a href="#studio" class="try-link" data-jump-studio="studio-shorts">Open Shorts Studio &rarr;</a>
+        </div>
+        <div class="feature-visual reveal-right">
+          <div class="visual-card mini-grid">
+            <div class="mini-tile"><strong>MP4 / MP3</strong><span>360p–1080p or 192 kbps</span></div>
+            <div class="mini-tile"><strong>9:16 Blur</strong><span>No cropped faces or slides</span></div>
+            <div class="mini-tile"><strong>CC + Hook</strong><span>Top banner + bottom subs</span></div>
+            <div class="mini-tile"><strong>GIF Export</strong><span>Palette-optimized, 12 fps</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature-band reverse" id="feat-video">
+        <div class="feature-copy reveal-right">
+          <span class="feature-num">02 &middot; Video Lab (ai-video-editor)</span>
+          <h3>Auto-cut silences, convert, merge &amp; build slideshows</h3>
+          <p>Edit talking-head videos faster: detect and strip dead pauses, normalize loudness to YouTube &minus;14 LUFS, convert formats, change speed, mix music, extract frame sheets, or animate images into Ken Burns slideshows.</p>
+          <ul class="feature-points">
+            <li>Natural (0.30s) or Tight (0.15s) silence removal with cut report.</li>
+            <li>Merge 2–8 clips with normalized audio &amp; resolution.</li>
+            <li>Slideshow maker with blurred backdrop fill &amp; slow zoom.</li>
+          </ul>
+          <a href="#studio" class="try-link" data-jump-studio="studio-video">Open Video Lab &rarr;</a>
+        </div>
+        <div class="feature-visual reveal-left">
+          <div class="visual-card mini-grid">
+            <div class="mini-tile"><strong>Auto-Cut</strong><span>Removes dead air + LUFS</span></div>
+            <div class="mini-tile"><strong>Convert</strong><span>MP4, WEBM, MOV, MKV</span></div>
+            <div class="mini-tile"><strong>Merge</strong><span>Concat 2–8 video clips</span></div>
+            <div class="mini-tile"><strong>Frames</strong><span>Timestamped contact sheet</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature-band" id="feat-audio">
+        <div class="feature-copy reveal-left">
+          <span class="feature-num emerald">03 &middot; Audio Lab (TTS + Whisper)</span>
+          <h3>AI voiceovers, local transcription, EQ &amp; visualizers</h3>
+          <p>Generate natural English/Hindi speech for free with Edge-TTS (plus offline fallback), transcribe any clip locally with faster-whisper, apply Podcast EQ, mix tracks, and turn audio into MP4 waveform videos.</p>
+          <ul class="feature-points">
+            <li>12 neural voices including US, UK, Indian English &amp; Hindi.</li>
+            <li>Local <code>faster-whisper</code> exports both <code>.txt</code> and <code>.srt</code>.</li>
+            <li>Trim, fade, speed, normalize &minus;14 LUFS &amp; mix two tracks.</li>
+          </ul>
+          <a href="#studio" class="try-link" data-jump-studio="studio-audio">Open Audio Lab &rarr;</a>
+        </div>
+        <div class="feature-visual reveal-right">
+          <div class="visual-card">
+            <div class="wave-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="muted" style="text-align: center; margin-top: 12px;">Edge-TTS &middot; Whisper STT &middot; Podcast EQ &middot; Waveform MP4</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature-band reverse" id="feat-image">
+        <div class="feature-copy reveal-right">
+          <span class="feature-num amber">04 &middot; Image Lab</span>
+          <h3>Grade, resize, design thumbnails, seamless tiles &amp; collages</h3>
+          <p>Prepare YouTube thumbnails, Shorts covers, game textures, and grid collages without leaving the browser &mdash; all powered by Pillow with cinematic color presets.</p>
+          <ul class="feature-points">
+            <li>Social presets + Cover, Contain (blur pad), or Stretch fit.</li>
+            <li>Archive B&amp;W, Sepia, Cinematic, Warm, Cool, Vibrant &amp; manual sliders.</li>
+            <li>Mirror-seamless texture tile + 2&times;2 proof preview &amp; 2–9 image collages.</li>
+          </ul>
+          <a href="#studio" class="try-link" data-jump-studio="studio-image">Open Image Lab &rarr;</a>
+        </div>
+        <div class="feature-visual reveal-left">
+          <div class="visual-card mini-grid">
+            <div class="mini-tile"><strong>Thumbnails</strong><span>Headline, sub &amp; badge</span></div>
+            <div class="mini-tile"><strong>Convert</strong><span>PNG, JPG, WEBP, ICO, PDF</span></div>
+            <div class="mini-tile"><strong>Seamless</strong><span>Tileable PNG + 2&times;2 proof</span></div>
+            <div class="mini-tile"><strong>Collages</strong><span>2–9 images custom grid</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature-band" id="feat-skills">
+        <div class="feature-copy reveal-left">
+          <span class="feature-num violet">05 &middot; Skills Hub &amp; Library</span>
+          <h3>One hub for all your installed AI media skills</h3>
+          <p>Inspect live availability for <code>ai-video-editor</code>, <code>faceless-shorts</code>, <code>cinematic-film</code>, <code>SAM Stickman Animation</code>, and the full <code>Scenario MCP</code> suite, launch SAM directly, and generate structured prompts.</p>
+          <ul class="feature-points">
+            <li>Reads style catalogs directly from your installed skill folders.</li>
+            <li>One-click desktop launch for SAM (<code>SAM.exe</code>).</li>
+            <li>Unified Outputs Library keeps every generated asset ready to download or ZIP.</li>
+          </ul>
+          <a href="#studio" class="try-link" data-jump-studio="studio-skills">Open Skills Hub &rarr;</a>
+        </div>
+        <div class="feature-visual reveal-right">
+          <div class="visual-card mini-grid">
+            <div class="mini-tile"><strong>AI Video Editor</strong><span>7 motion-graphics styles</span></div>
+            <div class="mini-tile"><strong>Faceless Shorts</strong><span>6 narrated 9:16 styles</span></div>
+            <div class="mini-tile"><strong>Cinematic Film</strong><span>4 documentary looks</span></div>
+            <div class="mini-tile"><strong>Scenario + SAM</strong><span>MCP briefs + desktop app</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="cta-banner reveal">
+      <h2>Everything you need for video, audio &amp; images.</h2>
+      <p>Jump straight into the workspace and create without switching apps.</p>
+      <a href="#studio" class="hero-btn hero-btn-primary">Back to Studio &uarr;</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      My Media Studio &middot; Flask &middot; yt-dlp &middot; FFmpeg &middot; faster-whisper &middot; Edge-TTS &middot; Pillow &middot; Auto-cleans temp files after 2 hours.
+    </div>
+  </footer>
+
+  <!-- Google Sign-In Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="auth-modal-close" aria-label="Close sign-in dialog">&times;</button>
+      <h3 id="auth-modal-title" style="margin: 0 0 6px;">Sign in to My Media Studio</h3>
+      <p class="muted">Keep your profile, encrypted Gemini API key, themes, studio defaults, and personal Library synced.</p>
+      <a href="{{ url_for('auth_google_login') }}" class="google-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.6z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3C3.1 21.4 7.2 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4v-3H1.1C.4 8.1 0 10 0 12s.4 3.9 1.1 5.4l4-3z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.2 0 3.1 2.6 1.1 6.6l4 3c1-2.9 3.7-4.8 6.9-4.8z"/>
+        </svg>
+        Continue with Google
+      </a>
+      <button type="button" class="btn-slate" id="modal-open-account-btn" style="margin-top: 10px;">Use Local Profile / View OAuth Setup</button>
+    </div>
+  </div>
+
+  <div
+    id="initial-state"
+    class="hidden"
+    data-should-scroll="{{ '1' if (video or error or shorts) else '0' }}"
+    data-open-account="{{ '1' if (auth_setup_notice or auth_error_notice or request.args.get('auth_view') == '1') else '0' }}"
+    data-user-settings="{{ user_settings|tojson|forceescape }}"
+    {% if shorts and job_id %}
+      data-job-id="{{ job_id }}"
+      data-source-title="{{ source_title or 'Video' }}"
+      data-shorts="{{ shorts|tojson|forceescape }}"
+    {% endif %}
+  ></div>
+
+  <button type="button" class="agent-fab" data-jump-studio="studio-agent" aria-label="Open AI Studio Agent">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+    AI Agent
+  </button>
+
+  <script src="{{ url_for('static', filename='js/app.js', v=asset_ver) }}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.git
+.gitignore
+downloads
+shorts
+outputs
+data
+.env
+__pycache__
+*.pyc
+.venv
+venv
+design-system
