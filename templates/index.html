@@ -7,31 +7,28 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_ver) }}">
 </head>
 <body data-theme="{{ user_settings.accent_theme }}" class="{{ 'force-reduced-motion' if user_settings.reduced_motion else '' }}">
-  <div class="bg-orbs" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-
   <header class="navbar">
     <div class="nav-inner">
       <a href="#top" class="brand">
         <span class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
           </svg>
         </span>
         My Media Studio
       </a>
-      <nav class="nav-links">
-        <a href="#studio" data-jump-studio="studio-agent">AI Agent</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#studio" data-jump-studio="studio-agent">Agent</a>
         <a href="#studio" data-jump-studio="studio-shorts">Shorts</a>
-        <a href="#studio" data-jump-studio="studio-video">Video Lab</a>
-        <a href="#studio" data-jump-studio="studio-audio">Audio Lab</a>
-        <a href="#studio" data-jump-studio="studio-image">Image Lab</a>
-        <a href="#studio" data-jump-studio="studio-skills">Skills Hub</a>
-        <a href="#features">Features</a>
-        <a href="#studio" class="nav-cta">Open Studio</a>
+        <a href="#studio" data-jump-studio="studio-video">Video</a>
+        <a href="#studio" data-jump-studio="studio-audio">Audio</a>
+        <a href="#studio" data-jump-studio="studio-image">Image</a>
+        <a href="#studio" data-jump-studio="studio-skills">Skills</a>
+        <a href="#features">Overview</a>
+      </nav>
+
+      <div class="nav-actions">
         {% if current_user %}
           <button type="button" id="nav-auth-btn" class="nav-auth-btn" data-jump-studio="studio-account" aria-label="Open Profile and Settings">
             {% if current_user.picture %}
@@ -42,14 +39,10 @@
             <span>{{ current_user.name.split()[0] }}</span>
           </button>
         {% else %}
-          <button type="button" id="nav-auth-btn" class="nav-auth-btn" data-open-auth="1" aria-label="Sign in with Google">
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
-            </svg>
-            <span>Sign in</span>
-          </button>
+          <a href="{{ url_for('login_page') }}" class="nav-link-btn">Sign in</a>
+          <a href="{{ url_for('signup_page') }}" class="nav-link-btn primary">Sign up</a>
         {% endif %}
-      </nav>
+      </div>
     </div>
     <div class="scroll-progress" id="scroll-progress"></div>
   </header>
@@ -58,36 +51,50 @@
     <!-- Hero -->
     <section class="hero">
       <div class="reveal in-view">
-        <div class="hero-pill"><span class="dot"></span> Unified Local Suite &middot; FFmpeg &middot; yt-dlp &middot; Whisper &middot; Edge-TTS &middot; Pillow &middot; Skills</div>
-        <h1>Every <span class="grad-text">video, audio &amp; image</span> tool in one studio.</h1>
+        <span class="hero-kicker">Video &middot; Audio &middot; Image &middot; AI Agent</span>
+        <h1>Every media workflow inside one focused workbench.</h1>
         <p class="hero-sub">
-          Download links, slice 9:16 Shorts &amp; GIFs, auto-cut silences, generate neural voiceovers, transcribe with local Whisper, design thumbnails, build seamless textures &amp; slideshows, and launch your installed AI media skills.
+          Slice 9:16 Shorts, auto-cut silences, generate neural voiceovers, transcribe locally with Whisper, grade thumbnails, build seamless textures, and run your own Gemini-powered studio agent.
         </p>
         <div class="hero-actions">
-          <a href="#studio" class="hero-btn hero-btn-primary">Launch Studio &darr;</a>
-          <a href="#features" class="hero-btn hero-btn-ghost">Explore Every Studio</a>
-        </div>
-        <div class="hero-chips">
-          <button type="button" class="chip" data-jump-studio="studio-agent">AI Studio Agent</button>
-          <button type="button" class="chip" data-jump-studio="studio-shorts">Shorts &amp; Downloads</button>
-          <button type="button" class="chip" data-jump-studio="studio-video" data-jump-subtab="vid-autocut">Auto-Cut Silence</button>
-          <button type="button" class="chip" data-jump-studio="studio-audio" data-jump-subtab="aud-tts">AI Voiceover</button>
-          <button type="button" class="chip" data-jump-studio="studio-audio" data-jump-subtab="aud-whisper">Local Whisper</button>
-          <button type="button" class="chip" data-jump-studio="studio-image" data-jump-subtab="img-edit">Thumbnail Designer</button>
-          <button type="button" class="chip" data-jump-studio="studio-image" data-jump-subtab="img-seamless">Seamless Textures</button>
-          <button type="button" class="chip" data-jump-studio="studio-skills">Skills Hub</button>
+          <a href="#studio" class="hero-btn hero-btn-primary">Open Studio</a>
+          {% if current_user %}
+            <a href="#features" class="hero-btn hero-btn-ghost">Explore Overview</a>
+          {% else %}
+            <a href="{{ url_for('login_page') }}" class="hero-btn hero-btn-ghost">Sign in / Create account</a>
+          {% endif %}
         </div>
       </div>
 
-      <div class="hero-visual reveal in-view delay-1">
-        <div class="hero-deck" id="hero-deck">
-          <div class="deck-tile"><div><strong>AI Studio Agent</strong><span>Gemini tool-calling &middot; Nano Banana &middot; Omni Video</span></div><span class="deck-dot dd-pink"></span></div>
-          <div class="deck-tile"><div><strong>Shorts &amp; Links</strong><span>9:16 blur, hooks, CC, GIF, MP3</span></div><span class="deck-dot dd-blue"></span></div>
-          <div class="deck-tile"><div><strong>Video Lab</strong><span>Auto-cut, convert, merge, slideshow</span></div><span class="deck-dot dd-sky"></span></div>
-          <div class="deck-tile"><div><strong>Audio Lab</strong><span>TTS, Whisper, EQ, mix, visualizer</span></div><span class="deck-dot dd-emerald"></span></div>
-          <div class="deck-tile"><div><strong>Image Lab</strong><span>Grade, resize, text, tiles, collage</span></div><span class="deck-dot dd-amber"></span></div>
-          <div class="deck-tile"><div><strong>Skills Hub</strong><span>AI Editor, Faceless, Cinematic, SAM, Scenario</span></div><span class="deck-dot dd-violet"></span></div>
+      <div class="studio-directory reveal in-view delay-1" aria-label="Studio workspace directory">
+        <div class="directory-head">
+          <span>Workspaces</span>
+          <span>6 modules</span>
         </div>
+        <button type="button" class="directory-row" data-jump-studio="studio-agent">
+          <div><strong>AI Studio Agent</strong><span>Gemini tool-calling, images &amp; video</span></div>
+          <span class="directory-idx">01</span>
+        </button>
+        <button type="button" class="directory-row" data-jump-studio="studio-shorts">
+          <div><strong>Shorts &amp; Downloads</strong><span>9:16 blur, hook banner, CC, GIF, MP3</span></div>
+          <span class="directory-idx">02</span>
+        </button>
+        <button type="button" class="directory-row" data-jump-studio="studio-video">
+          <div><strong>Video Lab</strong><span>Auto-cut silence, convert, merge, slideshow</span></div>
+          <span class="directory-idx">03</span>
+        </button>
+        <button type="button" class="directory-row" data-jump-studio="studio-audio">
+          <div><strong>Audio Lab</strong><span>Edge-TTS, local Whisper, EQ, visualizer</span></div>
+          <span class="directory-idx">04</span>
+        </button>
+        <button type="button" class="directory-row" data-jump-studio="studio-image">
+          <div><strong>Image Lab</strong><span>Grade, thumbnails, seamless tiles, collage</span></div>
+          <span class="directory-idx">05</span>
+        </button>
+        <button type="button" class="directory-row" data-jump-studio="studio-skills">
+          <div><strong>Skills Hub</strong><span>Installed media skills &amp; prompt builder</span></div>
+          <span class="directory-idx">06</span>
+        </button>
       </div>
     </section>
 
@@ -95,11 +102,12 @@
     <section class="studio-section" id="studio">
       <div class="section-head reveal {% if video or error or shorts %}in-view{% endif %}">
         <span class="section-kicker">Interactive Workspace</span>
-        <h2>Pick a studio and build anything</h2>
-        <p>All heavy processing runs in the background with live progress &mdash; outputs save to your Library for 2 hours.</p>
+        <h2>Studio Workbench</h2>
+        <p>Background jobs report live progress below. Outputs remain in your Library for 2 hours.</p>
       </div>
 
-      <div class="studio-tabs reveal in-view" role="tablist" aria-label="Studio Workspaces">
+      <div class="studio-workbench reveal in-view">
+      <div class="studio-tabs" role="tablist" aria-label="Studio Workspaces">
         <button type="button" role="tab" aria-selected="{{ 'true' if not (video or error or shorts) else 'false' }}" class="studio-tab {% if not (video or error or shorts) %}active{% endif %}" data-studio="studio-agent">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
           AI Agent
@@ -134,7 +142,7 @@
         </button>
       </div>
 
-      <div class="studio-shell reveal delay-1 {% if video or error or shorts %}in-view{% endif %}">
+      <div class="studio-shell">
         {% if error %}
           <div class="error" id="server-error">{{ error }}</div>
         {% endif %}
@@ -165,7 +173,7 @@
             <div class="agent-conn-bar">
               <div id="agent-connect-box" class="{% if agent_connected %}hidden{% endif %}">
                 <div class="agent-conn-row">
-                  <input type="password" id="agent-api-key" placeholder="Paste your Google Gemini API key (runs on your own Google account)">
+                  <input type="password" id="agent-api-key" placeholder="Paste Google Gemini API key">
                   <button type="button" id="agent-connect-btn" class="btn-secondary">Connect Gemini</button>
                 </div>
                 <p class="agent-privacy">
@@ -1105,7 +1113,7 @@
         </div>
 
         <!-- ======================================================= -->
-        <!-- 7. ACCOUNT, PROFILE & SETTINGS                          -->
+        <!-- 7. ACCOUNT, PROFILE, SECURITY & SETTINGS                -->
         <!-- ======================================================= -->
         <div class="studio-pane" id="studio-account">
           <div class="card">
@@ -1113,41 +1121,52 @@
 
             {% if not current_user %}
               <h3>Sign in to your Studio Account</h3>
-              <p class="muted">Save your profile, personal Gemini API key (encrypted), theme, default studio presets, and private Outputs Library across sessions.</p>
+              <p class="muted">Save your profile, encrypted Gemini API key, studio defaults, theme, and personal Outputs Library across sessions.</p>
 
               {% if auth_error_notice %}
                 <div class="error" style="margin-top: 12px;">{{ auth_error_notice }}</div>
               {% endif %}
 
-              <a href="{{ url_for('auth_google_login') }}" class="google-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.6z"/>
-                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3C3.1 21.4 7.2 24 12 24z"/>
-                  <path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4v-3H1.1C.4 8.1 0 10 0 12s.4 3.9 1.1 5.4l4-3z"/>
-                  <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.2 0 3.1 2.6 1.1 6.6l4 3c1-2.9 3.7-4.8 6.9-4.8z"/>
-                </svg>
-                Continue with Google
-              </a>
+              <div class="auth-launcher-grid">
+                <div class="auth-launcher-card">
+                  <h4>Email &amp; Password</h4>
+                  <p class="muted">Create a dedicated account with scrypt-hashed password protection and password reset support.</p>
+                  <a href="{{ url_for('login_page') }}" class="clip-btn" style="margin-top: 14px;">Sign in with Email</a>
+                  <a href="{{ url_for('signup_page') }}" class="auth-provider-btn">Create new account</a>
+                </div>
 
-              {% if not google_oauth_configured %}
+                <div class="auth-launcher-card">
+                  <h4>OAuth Providers</h4>
+                  <p class="muted">Connect an existing Google or GitHub account (OAuth 2.0).</p>
+                  <a href="{{ url_for('auth_google_login') }}" class="auth-provider-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.6z"/>
+                      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3C3.1 21.4 7.2 24 12 24z"/>
+                      <path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4v-3H1.1C.4 8.1 0 10 0 12s.4 3.9 1.1 5.4l4-3z"/>
+                      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.2 0 3.1 2.6 1.1 6.6l4 3c1-2.9 3.7-4.8 6.9-4.8z"/>
+                    </svg>
+                    Continue with Google{% if not google_oauth_configured %} (Setup){% endif %}
+                  </a>
+                  <a href="{{ url_for('auth_github_login') }}" class="auth-provider-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.67 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.73.8 1.18 1.83 1.18 3.08 0 4.4-2.69 5.38-5.25 5.66.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+                    </svg>
+                    Continue with GitHub{% if not github_oauth_configured %} (Setup){% endif %}
+                  </a>
+                </div>
+              </div>
+
+              {% if not google_oauth_configured or not github_oauth_configured %}
                 <div class="setup-box">
-                  <strong>Google OAuth Setup Needed (one-time)</strong>
-                  <p style="margin: 6px 0;">To enable live Google Sign-In, create an OAuth 2.0 Web Client in Google Cloud Console with this exact redirect URI:</p>
-                  <code id="oauth-redirect-code">{{ google_redirect_uri }}</code>
-                  <p style="margin: 8px 0 4px;">Then copy <code>.env.example</code> to <code>.env</code> and set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>, and restart <code>python app.py</code>.</p>
+                  <strong>OAuth Environment Variables (optional)</strong>
+                  {% if not google_oauth_configured %}
+                    <p style="margin: 6px 0 2px;">Google: set <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> with callback <code>{{ google_redirect_uri }}</code></p>
+                  {% endif %}
+                  {% if not github_oauth_configured %}
+                    <p style="margin: 4px 0 0;">GitHub: set <code>GITHUB_CLIENT_ID</code> &amp; <code>GITHUB_CLIENT_SECRET</code> with callback <code>{{ github_redirect_uri }}</code></p>
+                  {% endif %}
                 </div>
               {% endif %}
-
-              <hr class="divider">
-              <h4>Quick Local Profile (Instant Testing)</h4>
-              <p class="muted">Try profile, encrypted Gemini key storage, themes, and personal settings right now before configuring Google Cloud OAuth.</p>
-              <form id="local-login-form">
-                <div class="row">
-                  <div><label for="local_login_name">Display name</label><input type="text" id="local_login_name" name="name" placeholder="e.g. Hariom" required></div>
-                  <div><label for="local_login_email">Email address</label><input type="text" id="local_login_email" name="email" placeholder="you@gmail.com" required></div>
-                </div>
-                <button type="submit" class="btn-secondary">Sign in with Local Profile</button>
-              </form>
             {% else %}
               <div class="profile-banner">
                 <div class="profile-identity">
@@ -1159,7 +1178,7 @@
                   <div>
                     <h3 style="margin: 0;">{{ current_user.name }}</h3>
                     <p class="muted" style="margin: 2px 0 6px;">{{ current_user.email }}</p>
-                    <span class="badge {{ 'ok' if current_user.provider == 'google' else '' }}" style="margin: 0;">{{ 'Google Account' if current_user.provider == 'google' else 'Local Profile' }}</span>
+                    <span class="badge ok" style="margin: 0;">{{ current_user.provider|title }} Account</span>
                   </div>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1172,8 +1191,28 @@
                 <h4>Profile</h4>
                 <div class="agent-conn-row">
                   <input type="text" id="profile-name-input" name="name" value="{{ current_user.name }}" maxlength="80" aria-label="Display name" required>
-                  <button type="submit" class="btn-secondary">Save Name</button>
+                  <button type="submit">Save Name</button>
                 </div>
+              </form>
+
+              <hr class="divider">
+
+              <form id="password-change-form">
+                <h4>{{ 'Change Password' if current_user.has_password else 'Set Account Password' }}</h4>
+                <p class="muted">{{ 'Update your email sign-in password (minimum 8 characters).' if current_user.has_password else 'Add a password so you can also sign in with email and password.' }}</p>
+                <div class="{{ 'row' if current_user.has_password else '' }}">
+                  {% if current_user.has_password %}
+                    <div>
+                      <label for="cur-pw-input">Current password</label>
+                      <input type="password" id="cur-pw-input" name="current_password" autocomplete="current-password" required>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <label for="new-pw-input">New password</label>
+                    <input type="password" id="new-pw-input" name="new_password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn-slate" style="width: auto; margin-top: 12px;">{{ 'Update Password' if current_user.has_password else 'Set Password' }}</button>
               </form>
 
               <hr class="divider">
@@ -1191,7 +1230,7 @@
                 <form id="acct-gemini-form">
                   <div class="agent-conn-row">
                     <input type="password" id="acct-gemini-input" name="api_key" placeholder="Paste new Gemini API key to save or replace...">
-                    <button type="submit" class="btn-emerald">Save Key</button>
+                    <button type="submit">Save Key</button>
                   </div>
                 </form>
                 {% if agent_connected %}
@@ -1263,10 +1302,10 @@
                 <label>Studio Accent Theme</label>
                 <input type="hidden" name="accent_theme" id="set_theme_input" value="{{ user_settings.accent_theme }}">
                 <div class="theme-swatches">
-                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'pink_blue' %}active{% endif %}" data-theme-pick="pink_blue">Pink &amp; Blue</button>
-                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'indigo_cyan' %}active{% endif %}" data-theme-pick="indigo_cyan">Indigo &amp; Cyan</button>
-                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'emerald_teal' %}active{% endif %}" data-theme-pick="emerald_teal">Emerald &amp; Teal</button>
-                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'amber_rose' %}active{% endif %}" data-theme-pick="amber_rose">Amber &amp; Rose</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme in ('emerald', 'emerald_teal', 'pink_blue') %}active{% endif %}" data-theme-pick="emerald">Emerald</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme in ('indigo', 'indigo_cyan') %}active{% endif %}" data-theme-pick="indigo">Indigo</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'cyan' %}active{% endif %}" data-theme-pick="cyan">Cyan</button>
+                  <button type="button" class="theme-swatch {% if user_settings.accent_theme in ('amber', 'amber_rose') %}active{% endif %}" data-theme-pick="amber">Amber</button>
                 </div>
 
                 <div class="row">
@@ -1277,7 +1316,7 @@
                   <label class="checkbox-row"><input type="checkbox" name="auto_scroll_results" value="1" {% if user_settings.auto_scroll_results %}checked{% endif %}><span>Auto-scroll to results</span></label>
                   <label class="checkbox-row"><input type="checkbox" name="reduced_motion" value="1" {% if user_settings.reduced_motion %}checked{% endif %}><span>Reduced motion mode</span></label>
                 </div>
-                <button type="submit" class="btn-secondary">Save Studio Settings</button>
+                <button type="submit">Save Studio Settings</button>
               </form>
 
               <hr class="divider">
@@ -1289,14 +1328,15 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
 
     <!-- Dedicated Scroll-Animated Feature Sections -->
     <section class="features-wrapper" id="features">
       <div class="section-head reveal">
-        <span class="section-kicker">Complete Media Ecosystem</span>
-        <h2>Every feature gets its own dedicated showcase</h2>
-        <p>Click any section link to jump straight into that live tool inside the studio.</p>
+        <span class="section-kicker">Architecture &amp; Modules</span>
+        <h2>Every tool has a dedicated workspace</h2>
+        <p>Select any module below to jump straight into its live controls inside the workbench.</p>
       </div>
 
       <article class="feature-band reverse" id="feat-agent">
@@ -1367,7 +1407,7 @@
 
       <article class="feature-band" id="feat-audio">
         <div class="feature-copy reveal-left">
-          <span class="feature-num emerald">03 &middot; Audio Lab (TTS + Whisper)</span>
+          <span class="feature-num">03 &middot; Audio Lab (TTS + Whisper)</span>
           <h3>AI voiceovers, local transcription, EQ &amp; visualizers</h3>
           <p>Generate natural English/Hindi speech for free with Edge-TTS (plus offline fallback), transcribe any clip locally with faster-whisper, apply Podcast EQ, mix tracks, and turn audio into MP4 waveform videos.</p>
           <ul class="feature-points">
@@ -1378,11 +1418,11 @@
           <a href="#studio" class="try-link" data-jump-studio="studio-audio">Open Audio Lab &rarr;</a>
         </div>
         <div class="feature-visual reveal-right">
-          <div class="visual-card">
-            <div class="wave-bars" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <p class="muted" style="text-align: center; margin-top: 12px;">Edge-TTS &middot; Whisper STT &middot; Podcast EQ &middot; Waveform MP4</p>
+          <div class="visual-card mini-grid">
+            <div class="mini-tile"><strong>Edge-TTS</strong><span>12 neural voices + rate/pitch</span></div>
+            <div class="mini-tile"><strong>Whisper STT</strong><span>Local .txt &amp; .srt export</span></div>
+            <div class="mini-tile"><strong>Podcast EQ</strong><span>Trim, fade &amp; &minus;14 LUFS</span></div>
+            <div class="mini-tile"><strong>Visualizer</strong><span>Render MP4 waveform videos</span></div>
           </div>
         </div>
       </article>
@@ -1432,37 +1472,13 @@
       </article>
     </section>
 
-    <section class="cta-banner reveal">
-      <h2>Everything you need for video, audio &amp; images.</h2>
-      <p>Jump straight into the workspace and create without switching apps.</p>
-      <a href="#studio" class="hero-btn hero-btn-primary">Back to Studio &uarr;</a>
-    </section>
   </main>
 
   <footer>
     <div class="container">
-      My Media Studio &middot; Flask &middot; yt-dlp &middot; FFmpeg &middot; faster-whisper &middot; Edge-TTS &middot; Pillow &middot; Auto-cleans temp files after 2 hours.
+      My Media Studio &middot; Flask &middot; yt-dlp &middot; FFmpeg &middot; faster-whisper &middot; Edge-TTS &middot; Pillow &middot; Temp files expire after 2 hours.
     </div>
   </footer>
-
-  <!-- Google Sign-In Modal -->
-  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="modal-card">
-      <button type="button" class="modal-close" id="auth-modal-close" aria-label="Close sign-in dialog">&times;</button>
-      <h3 id="auth-modal-title" style="margin: 0 0 6px;">Sign in to My Media Studio</h3>
-      <p class="muted">Keep your profile, encrypted Gemini API key, themes, studio defaults, and personal Library synced.</p>
-      <a href="{{ url_for('auth_google_login') }}" class="google-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.6z"/>
-          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3C3.1 21.4 7.2 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4v-3H1.1C.4 8.1 0 10 0 12s.4 3.9 1.1 5.4l4-3z"/>
-          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.2 0 3.1 2.6 1.1 6.6l4 3c1-2.9 3.7-4.8 6.9-4.8z"/>
-        </svg>
-        Continue with Google
-      </a>
-      <button type="button" class="btn-slate" id="modal-open-account-btn" style="margin-top: 10px;">Use Local Profile / View OAuth Setup</button>
-    </div>
-  </div>
 
   <div
     id="initial-state"
@@ -1476,11 +1492,6 @@
       data-shorts="{{ shorts|tojson|forceescape }}"
     {% endif %}
   ></div>
-
-  <button type="button" class="agent-fab" data-jump-studio="studio-agent" aria-label="Open AI Studio Agent">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
-    AI Agent
-  </button>
 
   <script src="{{ url_for('static', filename='js/app.js', v=asset_ver) }}"></script>
 </body>

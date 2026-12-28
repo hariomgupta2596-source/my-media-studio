@@ -75,6 +75,20 @@ def _google_redirect_uri():
     return url_for("auth_google_callback", _external=True)
 
 
+def _github_redirect_uri():
+    override = (os.environ.get("GITHUB_REDIRECT_URI") or "").strip()
+    if override:
+        return override
+    return url_for("auth_github_callback", _external=True)
+
+
+def _safe_next_url(raw_next):
+    target = (raw_next or "").strip()
+    if target and target.startswith("/") and not target.startswith("//"):
+        return target
+    return url_for("home") + "#studio"
+
+
 def _record_job_owner(job_id, category="", title=""):
     user = _get_current_user()
     if user:
@@ -100,8 +114,31 @@ def _page_context(**extra):
         "user_settings": settings,
         "google_oauth_configured": auth_store.is_google_oauth_configured(),
         "google_redirect_uri": _google_redirect_uri(),
+        "github_oauth_configured": auth_store.is_github_oauth_configured(),
+        "github_redirect_uri": _github_redirect_uri(),
+        "smtp_configured": auth_store.is_smtp_configured(),
         "auth_setup_notice": request.args.get("auth_setup") == "1",
         "auth_error_notice": (request.args.get("auth_error") or "").strip(),
+    }
+    ctx.update(extra)
+    return ctx
+
+
+def _auth_page_context(mode, **extra):
+    ctx = {
+        "asset_ver": ASSET_VERSION,
+        "mode": mode,
+        "google_oauth_configured": auth_store.is_google_oauth_configured(),
+        "google_redirect_uri": _google_redirect_uri(),
+        "github_oauth_configured": auth_store.is_github_oauth_configured(),
+        "github_redirect_uri": _github_redirect_uri(),
+        "smtp_configured": auth_store.is_smtp_configured(),
+        "setup_provider": (request.args.get("setup") or "").strip().lower(),
+        "error_message": (request.args.get("error") or "").strip(),
+        "info_message": (request.args.get("info") or "").strip(),
+        "next_url": _safe_next_url(request.args.get("next")),
+        "reset_token": "",
+        "reset_valid": True,
     }
     ctx.update(extra)
     return ctx
@@ -943,17 +980,139 @@ def api_agent_chat():
 
 
 # ============================================================
-# Google OAuth 2.0 Sign-In, Profile & Per-User Settings Routes
+# Multi-Provider Auth (Supabase-Style), Profile & Settings
 # ============================================================
+
+def _complete_login_session(user, next_url=None):
+    session["user_id"] = user["id"]
+    saved_key = auth_store.get_user_gemini_key(user["id"])
+    if saved_key:
+        session["gemini_api_key"] = saved_key
+    return {
+        "authenticated": True,
+        "user": user,
+        "settings": auth_store.get_user_settings(user["id"]),
+        "gemini": {"connected": bool(saved_key), "masked_key": agent_ops.mask_api_key(saved_key)},
+        "redirect": _safe_next_url(next_url),
+    }
+
+
+@app.route("/login")
+def login_page():
+    if _get_current_user():
+        return redirect(_safe_next_url(request.args.get("next")))
+    return render_template("auth.html", **_auth_page_context("login"))
+
+
+@app.route("/signup")
+def signup_page():
+    if _get_current_user():
+        return redirect(_safe_next_url(request.args.get("next")))
+    return render_template("auth.html", **_auth_page_context("signup"))
+
+
+@app.route("/forgot-password")
+def forgot_password_page():
+    return render_template("auth.html", **_auth_page_context("forgot"))
+
+
+@app.route("/reset-password/<token>")
+def reset_password_page(token):
+    valid = auth_store.is_valid_reset_token(token)
+    return render_template("auth.html", **_auth_page_context("reset", reset_token=token, reset_valid=valid))
+
+
+@app.route("/auth/email/signup", methods=["POST"])
+def auth_email_signup():
+    data = request.get_json(silent=True) or request.form
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    next_url = data.get("next")
+    try:
+        user = auth_store.register_email_user(name, email, password)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    payload = _complete_login_session(user, next_url)
+    payload["provider"] = "email"
+    return jsonify(payload), 201
+
+
+@app.route("/auth/email/login", methods=["POST"])
+def auth_email_login():
+    data = request.get_json(silent=True) or request.form
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    next_url = data.get("next")
+    try:
+        user = auth_store.authenticate_email_user(email, password)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 401
+    payload = _complete_login_session(user, next_url)
+    payload["provider"] = "email"
+    return jsonify(payload)
+
+
+@app.route("/auth/email/forgot", methods=["POST"])
+def auth_email_forgot():
+    data = request.get_json(silent=True) or request.form
+    email = (data.get("email") or "").strip().lower()
+    try:
+        raw_token, user_email = auth_store.create_password_reset(email)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+    # Generic message avoids leaking whether an email is registered
+    generic_msg = "If an account exists for that email, a password reset link is ready."
+    if not raw_token:
+        return jsonify({"ok": True, "message": generic_msg, "email_sent": False})
+
+    reset_url = url_for("reset_password_page", token=raw_token, _external=True)
+    if auth_store.is_smtp_configured():
+        try:
+            auth_store.send_password_reset_email(user_email, reset_url)
+            return jsonify({"ok": True, "message": generic_msg, "email_sent": True})
+        except Exception:
+            return jsonify({"error": "Could not send reset email right now. Please check SMTP configuration."}), 500
+
+    if not os.environ.get("VERCEL"):
+        return jsonify({
+            "ok": True,
+            "message": "SMTP is not configured locally. Use this one-time local reset link (valid for 1 hour):",
+            "email_sent": False,
+            "dev_reset_url": reset_url,
+        })
+
+    return jsonify({
+        "ok": True,
+        "message": "Password reset emails require SMTP_HOST / SMTP_FROM environment variables on this deployment. Add them in Vercel settings or sign in via an OAuth provider.",
+        "email_sent": False,
+    })
+
+
+@app.route("/auth/email/reset", methods=["POST"])
+def auth_email_reset():
+    data = request.get_json(silent=True) or request.form
+    token = (data.get("token") or "").strip()
+    new_password = data.get("password") or ""
+    try:
+        user = auth_store.reset_password_with_token(token, new_password)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    payload = _complete_login_session(user, data.get("next"))
+    payload["provider"] = "email"
+    return jsonify(payload)
+
 
 @app.route("/auth/google/login")
 def auth_google_login():
     if not auth_store.is_google_oauth_configured():
-        return redirect(url_for("home", auth_setup="1") + "#studio")
+        return redirect(url_for("login_page", setup="google"))
     state = secrets.token_urlsafe(24)
     verifier, challenge = auth_store.build_pkce_pair()
     session["oauth_state"] = state
     session["oauth_code_verifier"] = verifier
+    session["oauth_next"] = _safe_next_url(request.args.get("next"))
     auth_url = auth_store.build_google_auth_url(_google_redirect_uri(), state, challenge)
     return redirect(auth_url)
 
@@ -962,27 +1121,63 @@ def auth_google_login():
 def auth_google_callback():
     err = request.args.get("error")
     if err:
-        return redirect(url_for("home", auth_error=f"Google sign-in cancelled: {err}") + "#studio")
+        return redirect(url_for("login_page", error=f"Google sign-in cancelled: {err}"))
     state = request.args.get("state") or ""
     expected_state = session.pop("oauth_state", "")
     verifier = session.pop("oauth_code_verifier", "")
+    next_url = session.pop("oauth_next", None)
     code = request.args.get("code") or ""
 
     if not expected_state or not secrets.compare_digest(state, expected_state):
-        return redirect(url_for("home", auth_error="Invalid OAuth state. Please try signing in again.") + "#studio")
+        return redirect(url_for("login_page", error="Invalid OAuth state. Please try signing in again."))
     if not code or not verifier:
-        return redirect(url_for("home", auth_error="Missing authorization code from Google.") + "#studio")
+        return redirect(url_for("login_page", error="Missing authorization code from Google."))
 
     try:
         profile = auth_store.exchange_google_code(code, _google_redirect_uri(), verifier)
         user = auth_store.upsert_user(profile)
-        session["user_id"] = user["id"]
-        saved_key = auth_store.get_user_gemini_key(user["id"])
-        if saved_key:
-            session["gemini_api_key"] = saved_key
-        return redirect(url_for("home", signed_in="1") + "#studio")
+        _complete_login_session(user, next_url)
+        resp = redirect(_safe_next_url(next_url))
+        resp.set_cookie("mms_last_provider", "google", max_age=60 * 60 * 24 * 90, samesite="Lax")
+        return resp
     except Exception as e:
-        return redirect(url_for("home", auth_error=f"Google sign-in failed: {e}") + "#studio")
+        return redirect(url_for("login_page", error=f"Google sign-in failed: {e}"))
+
+
+@app.route("/auth/github/login")
+def auth_github_login():
+    if not auth_store.is_github_oauth_configured():
+        return redirect(url_for("login_page", setup="github"))
+    state = secrets.token_urlsafe(24)
+    session["gh_oauth_state"] = state
+    session["oauth_next"] = _safe_next_url(request.args.get("next"))
+    return redirect(auth_store.build_github_auth_url(_github_redirect_uri(), state))
+
+
+@app.route("/auth/github/callback")
+def auth_github_callback():
+    err = request.args.get("error")
+    if err:
+        return redirect(url_for("login_page", error=f"GitHub sign-in cancelled: {err}"))
+    state = request.args.get("state") or ""
+    expected_state = session.pop("gh_oauth_state", "")
+    next_url = session.pop("oauth_next", None)
+    code = request.args.get("code") or ""
+
+    if not expected_state or not secrets.compare_digest(state, expected_state):
+        return redirect(url_for("login_page", error="Invalid GitHub OAuth state. Please try again."))
+    if not code:
+        return redirect(url_for("login_page", error="Missing authorization code from GitHub."))
+
+    try:
+        profile = auth_store.exchange_github_code(code, _github_redirect_uri())
+        user = auth_store.upsert_user(profile)
+        _complete_login_session(user, next_url)
+        resp = redirect(_safe_next_url(next_url))
+        resp.set_cookie("mms_last_provider", "github", max_age=60 * 60 * 24 * 90, samesite="Lax")
+        return resp
+    except Exception as e:
+        return redirect(url_for("login_page", error=f"GitHub sign-in failed: {e}"))
 
 
 @app.route("/auth/local/login", methods=["POST"])
@@ -996,16 +1191,7 @@ def auth_local_login():
         user = auth_store.upsert_user({"name": name or email.split("@")[0], "email": email, "provider": "local"})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
-    session["user_id"] = user["id"]
-    saved_key = auth_store.get_user_gemini_key(user["id"])
-    if saved_key:
-        session["gemini_api_key"] = saved_key
-    return jsonify({
-        "authenticated": True,
-        "user": user,
-        "settings": auth_store.get_user_settings(user["id"]),
-        "gemini": {"connected": bool(saved_key), "masked_key": agent_ops.mask_api_key(saved_key)},
-    })
+    return jsonify(_complete_login_session(user, data.get("next")))
 
 
 @app.route("/auth/logout", methods=["POST"])
@@ -1013,7 +1199,9 @@ def auth_logout():
     session.pop("user_id", None)
     session.pop("gemini_api_key", None)
     session.pop("oauth_state", None)
+    session.pop("gh_oauth_state", None)
     session.pop("oauth_code_verifier", None)
+    session.pop("oauth_next", None)
     return jsonify({"authenticated": False})
 
 
@@ -1025,11 +1213,29 @@ def api_account_me():
     return jsonify({
         "authenticated": bool(user),
         "google_oauth_configured": auth_store.is_google_oauth_configured(),
+        "github_oauth_configured": auth_store.is_github_oauth_configured(),
+        "smtp_configured": auth_store.is_smtp_configured(),
         "redirect_uri": _google_redirect_uri(),
+        "github_redirect_uri": _github_redirect_uri(),
         "user": user,
         "settings": settings,
         "gemini": {"connected": bool(key), "masked_key": agent_ops.mask_api_key(key)},
     })
+
+
+@app.route("/api/account/password", methods=["POST"])
+def api_account_password():
+    user = _get_current_user()
+    if not user:
+        return jsonify({"error": "Please sign in first."}), 401
+    data = request.get_json(silent=True) or request.form
+    current_pw = data.get("current_password") or ""
+    new_pw = data.get("new_password") or ""
+    try:
+        auth_store.change_user_password(user["id"], current_pw, new_pw)
+        return jsonify({"ok": True})
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
 
 
 @app.route("/api/account/profile", methods=["POST"])

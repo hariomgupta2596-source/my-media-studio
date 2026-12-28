@@ -55,6 +55,12 @@
       });
     }, { rootMargin: "-38% 0px -50% 0px" });
     sections.forEach((s) => navObs.observe(s));
+    document.querySelectorAll("a[href='#features']").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll("#features .reveal, #features .reveal-left, #features .reveal-right")
+          .forEach((el) => el.classList.add("in-view"));
+      });
+    });
   } else {
     revealEls.forEach((el) => el.classList.add("in-view"));
   }
@@ -1180,6 +1186,32 @@
           showAccountToast("Profile name saved!");
           setTimeout(() => window.location.reload(), 650);
         });
+    });
+  }
+
+  // Change / set account password
+  const passwordForm = document.getElementById("password-change-form");
+  if (passwordForm) {
+    passwordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearLiveError();
+      const fd = new FormData(passwordForm);
+      fetch("/api/account/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          current_password: fd.get("current_password") || "",
+          new_password: fd.get("new_password") || "",
+        }),
+      })
+        .then(readJsonSafe)
+        .then(({ ok, data }) => {
+          if (!ok) { showLiveError(data.error || "Could not update password."); return; }
+          passwordForm.reset();
+          showAccountToast("Password updated!");
+          setTimeout(() => window.location.reload(), 650);
+        })
+        .catch(() => showLiveError("Network error while updating password."));
     });
   }
 
