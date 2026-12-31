@@ -719,3 +719,431 @@
     display: none;
   }
 }
+
+/* ============================================================
+   21st.dev-Inspired Animated Components:
+   - Glyph Mound Voice Input (@kedhareswer/glyph-mound-voice-input)
+   - Kinetic Dot Grid (@satoriui/kinetic-grid)
+   - Hero Spotlight Beam (@manuarora700/spotlight)
+   - Spotlight Bento Cards (@jahed/spotlight-card)
+   - Text Shimmer (@serafimcloud/text-shimmer)
+   - Blur-Fade Reveal (@xubohuah/blur-text-animation)
+   - Shimmer CTA Button (@Shatlyk1011/shimmer-button)
+   ============================================================ */
+
+.kinetic-grid-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, #000 35%, transparent 100%);
+}
+
+.lp-spotlight {
+  position: absolute;
+  top: -160px;
+  left: 50%;
+  width: 900px;
+  height: 520px;
+  transform: translateX(-50%) rotate(-12deg);
+  background: conic-gradient(
+    from 180deg at 50% 10%,
+    transparent 0deg,
+    rgba(62, 207, 142, 0.14) 24deg,
+    rgba(255, 255, 255, 0.06) 38deg,
+    transparent 62deg
+  );
+  filter: blur(48px);
+  pointer-events: none;
+  z-index: 0;
+  animation: spotlightSweep 11s ease-in-out infinite alternate;
+}
+
+@keyframes spotlightSweep {
+  from { transform: translateX(-54%) rotate(-15deg); opacity: 0.72; }
+  to { transform: translateX(-46%) rotate(-8deg); opacity: 1; }
+}
+
+/* Blur-Fade Hero Entrance */
+.blur-reveal {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 14px, 0);
+  animation: blurIn 0.7s var(--ease-out) forwards;
+}
+
+.blur-reveal.delay-1 { animation-delay: 0.08s; }
+.blur-reveal.delay-2 { animation-delay: 0.16s; }
+.blur-reveal.delay-3 { animation-delay: 0.24s; }
+
+@keyframes blurIn {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Text Shimmer */
+.text-shimmer {
+  background: linear-gradient(
+    110deg,
+    #b5b5b5 30%,
+    #f5f5f5 46%,
+    #6ee7b7 52%,
+    #b5b5b5 70%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 4.5s linear infinite;
+}
+
+@keyframes textShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -140% 0; }
+}
+
+/* Glyph Mound Voice Input Capsule */
+.gm-box {
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto 18px;
+  padding: 16px 18px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #131614 0%, #0d0f0e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  text-align: left;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gm-box:focus-within {
+  border-color: rgba(62, 207, 142, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56), 0 0 0 3px rgba(62, 207, 142, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.gm-box.is-listening {
+  border-color: rgba(62, 207, 142, 0.72);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(62, 207, 142, 0.16), 0 0 36px rgba(62, 207, 142, 0.12);
+}
+
+.gm-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.gm-box textarea {
+  border: none;
+  background: transparent;
+  min-height: 46px;
+  padding: 2px 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: #f4f4f5;
+  resize: none;
+}
+
+.gm-box textarea::placeholder {
+  color: #8c9691;
+}
+
+.gm-box textarea:focus {
+  box-shadow: none;
+}
+
+.gm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #a3a3a3;
+  white-space: nowrap;
+}
+
+.gm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6b7280;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gm-dot.live {
+  background: #3ecf8e;
+  box-shadow: 0 0 10px #3ecf8e;
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.65; }
+}
+
+.gm-timer {
+  color: #7a8580;
+  font-variant-numeric: tabular-nums;
+}
+
+.gm-canvas-wrap {
+  position: relative;
+  height: 94px;
+  margin: 4px -4px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(10, 12, 11, 0) 0%, rgba(16, 26, 21, 0.42) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+#glyph-mound-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gm-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gm-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #8f9994;
+}
+
+.gm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gm-mic-btn {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #1b1f1d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.gm-mic-btn:hover {
+  background: #232a26;
+  border-color: rgba(62, 207, 142, 0.55);
+  color: #3ecf8e;
+}
+
+.gm-mic-btn .gm-icon-stop {
+  display: none;
+}
+
+.gm-mic-btn.is-recording {
+  background: rgba(62, 207, 142, 0.18);
+  border-color: #3ecf8e;
+  color: #3ecf8e;
+  animation: micRing 1.5s ease-out infinite;
+}
+
+.gm-mic-btn.is-recording .gm-icon-mic {
+  display: none;
+}
+
+.gm-mic-btn.is-recording .gm-icon-stop {
+  display: block;
+}
+
+@keyframes micRing {
+  0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.45); }
+  70% { box-shadow: 0 0 0 11px rgba(62, 207, 142, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0); }
+}
+
+/* Shimmer CTA Button */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  pointer-events: none;
+  transition: transform 0.65s var(--ease-out);
+}
+
+.btn-shimmer:hover::after {
+  transform: translateX(140%) skewX(-20deg);
+}
+
+/* Cursor-Tracking Spotlight Cards */
+.bento-card,
+.stack-card,
+.lp-cta-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.bento-card::before,
+.stack-card::before,
+.lp-cta-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(62, 207, 142, 0.11),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.bento-card:hover::before,
+.stack-card:hover::before,
+.lp-cta-box:hover::before {
+  opacity: 1;
+}
+
+.bento-card > *,
+.stack-card > *,
+.lp-cta-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Live Animated Mini-UIs inside Bento Cards */
+.mini-wave span {
+  animation: wavePulse 1.8s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+.mini-wave span:nth-child(2n) { animation-delay: -0.35s; }
+.mini-wave span:nth-child(3n) { animation-delay: -0.75s; }
+.mini-wave span:nth-child(4n) { animation-delay: -1.1s; }
+
+@keyframes wavePulse {
+  from { transform: scaleY(0.55); opacity: 0.5; }
+  to { transform: scaleY(1); opacity: 0.92; }
+}
+
+.mini-timeline {
+  position: relative;
+  overflow: hidden;
+}
+
+.mini-timeline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #6ee7b7;
+  box-shadow: 0 0 10px #3ecf8e;
+  animation: scanHead 4.2s linear infinite;
+}
+
+@keyframes scanHead {
+  from { left: 0%; }
+  to { left: 100%; }
+}
+
+.mini-phone {
+  transition: transform 0.28s var(--ease-out);
+}
+
+.bento-card:hover .mini-phone:nth-child(1) { transform: translateY(-4px) rotate(-2deg); }
+.bento-card:hover .mini-phone:nth-child(2) { transform: translateY(-7px); }
+.bento-card:hover .mini-phone:nth-child(3) { transform: translateY(-4px) rotate(2deg); }
+
+.mini-skill-tag.live {
+  animation: softGlow 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes softGlow {
+  from { border-color: rgba(62, 207, 142, 0.28); }
+  to { border-color: rgba(62, 207, 142, 0.72); }
+}
+
+@media (max-width: 640px) {
+  .lp-pill {
+    font-size: 10.5px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gm-top-row {
+    grid-template-columns: 1fr;
+  }
+  .gm-box textarea {
+    min-height: 64px;
+    overflow-y: hidden;
+  }
+  .gm-status {
+    justify-self: start;
+  }
+  .gm-canvas-wrap {
+    height: 78px;
+  }
+  .gm-hint {
+    display: none;
+  }
+  .gm-foot {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blur-reveal {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .lp-spotlight,
+  .text-shimmer,
+  .mini-wave span,
+  .mini-timeline::after,
+  .gm-dot.live,
+  .gm-mic-btn.is-recording,
+  .mini-skill-tag.live {
+    animation: none !important;
+  }
+  .text-shimmer {
+    color: var(--ink-secondary);
+    background: none;
+  }
+  .btn-shimmer::after,
+  .bento-card::before,
+  .stack-card::before,
+  .lp-cta-box::before {
+    display: none !important;
+  }
+}

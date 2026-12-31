@@ -6,30 +6,68 @@
 
 {% block body %}
 <main>
-  <!-- Hero (Screen Studio / Krea / Arcade principles) -->
+  <!-- Hero (Screen Studio / Krea / Glyph Mound Voice Input / Kinetic Grid) -->
   <section class="lp-hero">
+    <canvas id="kinetic-grid-canvas" class="kinetic-grid-canvas" aria-hidden="true"></canvas>
+    <div class="lp-spotlight" aria-hidden="true"></div>
     <div class="container">
       <div class="lp-ruler" aria-hidden="true">
         <span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span><span>01:15</span>
       </div>
 
       <div class="lp-hero-inner">
-        <div class="lp-pill">
+        <div class="lp-pill blur-reveal">
           <span class="dot" aria-hidden="true"></span>
-          <span>6 Dedicated Workspaces &middot; Multi-Provider Auth &middot; BYO Gemini Key</span>
+          <span class="text-shimmer">6 Dedicated Workspaces &middot; Voice Input &middot; BYO Gemini Key</span>
         </div>
 
-        <h1>One studio for every video, audio &amp; image job.</h1>
-        <p class="lp-hero-sub">
-          No more jumping between six cluttered tabs. Open a dedicated page for Shorts slicing, silence auto-cut, neural voiceovers, Whisper transcription, thumbnail grading, or talk directly to your Gemini-powered AI agent.
+        <h1 class="blur-reveal delay-1">One studio for every video, audio &amp; image job.</h1>
+        <p class="lp-hero-sub blur-reveal delay-2">
+          Speak or type a command below. Your voice settles as a live glyph mound and launches straight into your Gemini-powered studio agent &mdash; or jump into any dedicated workspace.
         </p>
 
-        <!-- Interactive Command Launcher → /agent -->
-        <form class="lp-prompt-box" id="hero-agent-form">
-          <textarea id="hero-agent-prompt" placeholder="Ask the studio agent: e.g. Slice my clip into 3 vertical 9:16 Shorts with hook banner 'Part {n}'..."></textarea>
-          <div class="lp-prompt-foot">
-            <span class="lp-prompt-note">Launches straight into AI Studio Agent</span>
-            <button type="submit" class="lp-prompt-submit">Run in Agent &rarr;</button>
+        <!-- Glyph Mound Voice Input (inspired by 21st.dev @kedhareswer/glyph-mound-voice-input) -->
+        <form class="gm-box blur-reveal delay-3" id="hero-agent-form">
+          <div class="gm-top-row">
+            <textarea
+              id="hero-agent-prompt"
+              rows="2"
+              placeholder="Speak or type: e.g. Slice my clip into 3 vertical 9:16 Shorts with hook banner 'Part {n}'..."
+              aria-label="Voice or text command for AI Studio Agent"
+            ></textarea>
+            <div class="gm-status" aria-live="polite">
+              <span class="gm-dot" id="gm-status-dot" aria-hidden="true"></span>
+              <span id="gm-status-text">Ready</span>
+              <span class="gm-timer" id="gm-timer">0:00</span>
+            </div>
+          </div>
+
+          <div class="gm-canvas-wrap" aria-hidden="true">
+            <canvas id="glyph-mound-canvas"></canvas>
+          </div>
+
+          <div class="gm-foot">
+            <span class="gm-hint">Click mic to dictate live &middot; opens inside <code>/agent</code></span>
+            <div class="gm-actions">
+              <button
+                type="button"
+                class="gm-mic-btn"
+                id="gm-mic-btn"
+                aria-label="Start voice dictation"
+                aria-pressed="false"
+                title="Dictate with microphone"
+              >
+                <svg class="gm-icon-mic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+                <svg class="gm-icon-stop" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="3"/>
+                </svg>
+              </button>
+              <button type="submit" class="lp-prompt-submit btn-shimmer">Run in Agent &rarr;</button>
+            </div>
           </div>
         </form>
 
@@ -42,7 +80,7 @@
         </div>
 
         <div class="lp-hero-ctas">
-          <a href="{{ url_for('agent_page') }}" class="hero-btn hero-btn-primary">Open Studio Workspace</a>
+          <a href="{{ url_for('agent_page') }}" class="hero-btn hero-btn-primary btn-shimmer">Open Studio Workspace</a>
           {% if current_user %}
             <a href="{{ url_for('profile_page') }}" class="hero-btn hero-btn-ghost">Open Profile &amp; Settings</a>
           {% else %}
@@ -400,4 +438,9 @@
     </div>
   </section>
 </main>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/glyph-mound.js', v=asset_ver) }}"></script>
+  <script src="{{ url_for('static', filename='js/landing-fx.js', v=asset_ver) }}"></script>
 {% endblock %}
