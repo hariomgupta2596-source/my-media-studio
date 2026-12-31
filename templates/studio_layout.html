@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block body_class %}studio-app-body{% endblock %}
+
+{% block body %}
+<div class="studio-app-shell container">
+  <aside class="studio-sidebar" aria-label="Studio workspace navigation">
+    <div class="sidebar-group">
+      <span class="sidebar-label">Create</span>
+      <a href="{{ url_for('agent_page') }}" class="sidebar-link {{ 'active' if active_page == 'agent' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+        AI Agent
+      </a>
+      <a href="{{ url_for('shorts_page') }}" class="sidebar-link {{ 'active' if active_page == 'shorts' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        Shorts &amp; Links
+      </a>
+      <a href="{{ url_for('video_page') }}" class="sidebar-link {{ 'active' if active_page == 'video' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+        Video Lab
+      </a>
+      <a href="{{ url_for('audio_page') }}" class="sidebar-link {{ 'active' if active_page == 'audio' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        Audio Lab
+      </a>
+      <a href="{{ url_for('image_page') }}" class="sidebar-link {{ 'active' if active_page == 'image' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+        Image Lab
+      </a>
+      <a href="{{ url_for('skills_page') }}" class="sidebar-link {{ 'active' if active_page == 'skills' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+        Skills Hub
+      </a>
+    </div>
+
+    <div class="sidebar-group">
+      <span class="sidebar-label">Account</span>
+      <a href="{{ url_for('library_page') }}" class="sidebar-link {{ 'active' if active_page == 'library' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+        Library
+      </a>
+      <a href="{{ url_for('profile_page') }}" class="sidebar-link {{ 'active' if active_page == 'profile' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+      <a href="{{ url_for('settings_page') }}" class="sidebar-link {{ 'active' if active_page == 'settings' else '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+    </div>
+  </aside>
+
+  <main class="studio-main">
+    <div class="page-head">
+      <div>
+        <span class="section-kicker">{% block page_kicker %}Workspace{% endblock %}</span>
+        <h1>{% block page_title %}My Media Studio{% endblock %}</h1>
+        <p class="page-desc">{% block page_desc %}{% endblock %}</p>
+      </div>
+      {% block page_actions %}{% endblock %}
+    </div>
+
+    {% if error %}
+      <div class="error" id="server-error" role="alert">{{ error }}</div>
+    {% endif %}
+    <div class="error hidden" id="live-error" role="alert" aria-live="polite"></div>
+
+    <div class="progress-wrap" id="progress-card" aria-live="polite">
+      <div class="progress-header">
+        <span id="progress-message">Starting job...</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div id="live-results-container"></div>
+
+    {% block studio_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "studio_layout.html" %}
+{% block title %}AI Studio Agent — My Media Studio{% endblock %}
+{% block page_kicker %}01 &middot; AI Agent{% endblock %}
+{% block page_title %}AI Studio Agent{% endblock %}
+{% block page_desc %}Talk naturally using your own Google Gemini API key to generate images, videos, Shorts, voiceovers, transcripts, and thumbnails.{% endblock %}
+
+{% block studio_content %}
+<section class="panel-card">
+  <div class="agent-conn-bar">
+    <div id="agent-connect-box" class="{% if agent_connected %}hidden{% endif %}">
+      <div class="agent-conn-row">
+        <input type="password" id="agent-api-key" placeholder="Paste Google Gemini API key">
+        <button type="button" id="agent-connect-btn">Connect Gemini</button>
+      </div>
+      <p class="agent-privacy">
+        Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Stored only in your session (or encrypted on your account via <a href="{{ url_for('settings_page') }}">Settings</a>).
+      </p>
+    </div>
+
+    <div id="agent-connected-box" class="{% if not agent_connected %}hidden{% endif %}">
+      <div class="agent-connected-row">
+        <span class="badge ok" id="agent-masked-key" style="margin: 0;">Connected{% if agent_masked_key %} &middot; {{ agent_masked_key }}{% endif %}</span>
+        <div class="agent-model-wrap">
+          <select id="agent-model-select" aria-label="Gemini model">
+            {% for m in agent_models %}
+              <option value="{{ m.id }}" {% if user_settings.default_model == m.id %}selected{% endif %}>{{ m.label }}</option>
+            {% endfor %}
+          </select>
+          <button type="button" id="agent-new-chat-btn" class="btn-inline">New Chat</button>
+          <button type="button" id="agent-disconnect-btn" class="btn-inline btn-danger">Disconnect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-starters">
+    <button type="button" class="starter-btn" data-prompt="Generate a cinematic 9:16 AI image of a glowing neon studio desk at night, dramatic lighting, no text.">AI Image</button>
+    <button type="button" class="starter-btn" data-prompt="Generate a 10s 9:16 AI video of a paper airplane gliding through a sunlit library with soft ambient audio.">10s AI Video</button>
+    <button type="button" class="starter-btn" data-prompt="Slice my attached video into 3 vertical 9:16 blur-background Shorts with hook banner 'Part {n}'.">Slice 3 Shorts</button>
+    <button type="button" class="starter-btn" data-prompt="Auto-cut all silences from my attached talking-head video and normalize loudness to -14 LUFS.">Auto-Cut Silence</button>
+    <button type="button" class="starter-btn" data-prompt="Generate a warm Hindi voiceover saying: नमस्ते दोस्तों, आज हम AI से कमाल के वीडियो बनाना सीखेंगे।">Hindi Voiceover</button>
+    <button type="button" class="starter-btn" data-prompt="Turn my attached image into a cinematic YouTube thumbnail with headline 'GAME CHANGER' and corner badge 'NEW'.">Design Thumbnail</button>
+  </div>
+
+  <div class="agent-messages" id="agent-messages" role="log" aria-live="polite">
+    <div class="chat-msg assistant">Hey! I&rsquo;m your AI Studio Agent powered by your own Google Gemini account. Connect your API key above, optionally attach a video, audio, or image with the paperclip button, and tell me what to build.</div>
+  </div>
+
+  <div class="agent-attach-strip hidden" id="agent-attach-strip"></div>
+
+  <div class="agent-composer">
+    <input type="file" id="agent-file-input" class="hidden" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,.mp3,.wav,.m4a,.ogg,.flac,.aac,.png,.jpg,.jpeg,.webp,.bmp,video/*,audio/*,image/*" multiple>
+    <button type="button" id="agent-attach-btn" class="attach-btn" title="Attach video, audio, or image" aria-label="Attach video, audio, or image">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <textarea id="agent-input" placeholder="Ask your agent to generate an AI video/image, edit a clip, slice Shorts, transcribe, or make a voiceover..."></textarea>
+    <button type="button" id="agent-send-btn">Send</button>
+  </div>
+</section>
+{% endblock %}

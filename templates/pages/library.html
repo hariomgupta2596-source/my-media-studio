@@ -1,0 +1,14 @@
+{% extends "studio_layout.html" %}
+{% block title %}Outputs Library — My Media Studio{% endblock %}
+{% block page_kicker %}Library{% endblock %}
+{% block page_title %}Outputs Library{% endblock %}
+{% block page_desc %}{% if current_user %}Outputs saved privately to {{ current_user.email }} from the last 2 hours.{% else %}All videos, audio tracks, voiceovers, transcripts, images, textures, and slideshows generated in the last 2 hours.{% endif %}{% endblock %}
+{% block page_actions %}
+  <button type="button" class="btn-inline" id="refresh-library-btn">Refresh</button>
+{% endblock %}
+
+{% block studio_content %}
+<section class="panel-card">
+  <div id="outputs-library-list"></div>
+</section>
+{% endblock %}

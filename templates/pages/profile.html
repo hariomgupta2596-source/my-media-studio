@@ -1,0 +1,91 @@
+{% extends "studio_layout.html" %}
+{% block title %}Profile &amp; Security — My Media Studio{% endblock %}
+{% block page_kicker %}Account{% endblock %}
+{% block page_title %}Profile &amp; Security{% endblock %}
+{% block page_desc %}Manage your identity, sign-in providers, password, exported settings, and account data.{% endblock %}
+
+{% block studio_content %}
+<div id="account-toast" class="account-toast hidden" role="status" aria-live="polite"></div>
+
+{% if not current_user %}
+  <section class="panel-card">
+    <h3>You&rsquo;re not signed in</h3>
+    <p class="muted">Sign in with Email &amp; Password, Google OAuth, or GitHub OAuth to sync your profile, security settings, and encrypted Gemini API key.</p>
+    <div class="auth-launcher-grid">
+      <div class="auth-launcher-card">
+        <h4>Email &amp; Password</h4>
+        <p class="muted">Dedicated account with scrypt password hashing and reset support.</p>
+        <a href="{{ url_for('login_page', next='/profile') }}" class="clip-btn" style="margin-top: 14px;">Sign in</a>
+        <a href="{{ url_for('signup_page', next='/profile') }}" class="auth-provider-btn">Create new account</a>
+      </div>
+      <div class="auth-launcher-card">
+        <h4>OAuth Providers</h4>
+        <p class="muted">Link an existing Google or GitHub account.</p>
+        <a href="{{ url_for('auth_google_login', next='/profile') }}" class="auth-provider-btn">Continue with Google{% if not google_oauth_configured %} (Setup){% endif %}</a>
+        <a href="{{ url_for('auth_github_login', next='/profile') }}" class="auth-provider-btn">Continue with GitHub{% if not github_oauth_configured %} (Setup){% endif %}</a>
+      </div>
+    </div>
+  </section>
+{% else %}
+  <section class="panel-card">
+    <div class="profile-banner" style="margin-bottom: 0;">
+      <div class="profile-identity">
+        {% if current_user.picture %}
+          <img src="{{ current_user.picture }}" alt="{{ current_user.name }}" class="avatar-lg">
+        {% else %}
+          <span class="avatar-fallback avatar-lg" aria-hidden="true">{{ current_user.name[0]|upper }}</span>
+        {% endif %}
+        <div>
+          <h3 style="margin: 0;">{{ current_user.name }}</h3>
+          <p class="muted" style="margin: 2px 0 6px;">{{ current_user.email }}</p>
+          <span class="badge ok" style="margin: 0;">{{ current_user.provider|title }} Account</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ url_for('settings_page') }}" class="btn-inline" style="text-decoration: none;">Open Settings</a>
+        <button type="button" id="logout-btn" class="btn-inline btn-danger">Sign out</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card" style="margin-top: 16px;">
+    <form id="profile-update-form">
+      <h3>Display Name</h3>
+      <p class="muted">Shown in the top bar and your exported settings JSON.</p>
+      <div class="agent-conn-row" style="margin-top: 12px;">
+        <input type="text" id="profile-name-input" name="name" value="{{ current_user.name }}" maxlength="80" aria-label="Display name" required>
+        <button type="submit">Save Name</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel-card" style="margin-top: 16px;">
+    <form id="password-change-form">
+      <h3>{{ 'Change Password' if current_user.has_password else 'Set Account Password' }}</h3>
+      <p class="muted">{{ 'Update your email sign-in password (minimum 8 characters).' if current_user.has_password else 'Add a password so you can also sign in with email and password.' }}</p>
+      <div class="{{ 'row' if current_user.has_password else '' }}">
+        {% if current_user.has_password %}
+          <div>
+            <label for="cur-pw-input">Current password</label>
+            <input type="password" id="cur-pw-input" name="current_password" autocomplete="current-password" required>
+          </div>
+        {% endif %}
+        <div>
+          <label for="new-pw-input">New password</label>
+          <input type="password" id="new-pw-input" name="new_password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+        </div>
+      </div>
+      <button type="submit" class="btn-slate" style="width: auto; margin-top: 14px;">{{ 'Update Password' if current_user.has_password else 'Set Password' }}</button>
+    </form>
+  </section>
+
+  <section class="panel-card" style="margin-top: 16px;">
+    <h3>Account Data &amp; Danger Zone</h3>
+    <p class="muted">Export your profile and preferences as JSON, or permanently delete your account from this server.</p>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+      <button type="button" id="export-settings-btn" class="btn-inline">Export Settings JSON</button>
+      <button type="button" id="delete-account-btn" class="btn-inline btn-danger">Delete Account</button>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

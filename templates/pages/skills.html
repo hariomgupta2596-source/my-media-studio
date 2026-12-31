@@ -1,0 +1,135 @@
+{% extends "studio_layout.html" %}
+{% block title %}Skills Hub — My Media Studio{% endblock %}
+{% block page_kicker %}06 &middot; Skills Hub{% endblock %}
+{% block page_title %}Installed Media Skills{% endblock %}
+{% block page_desc %}Live detection from <code>~/.gemini/config/skills/</code> with style presets, SAM desktop launcher, and structured prompt builder.{% endblock %}
+
+{% block studio_content %}
+<section class="panel-card">
+  <div class="skills-grid" style="margin-top: 0;">
+    <div class="skill-card">
+      <div class="skill-card-head">
+        <h4>AI Video Editor</h4>
+        <span class="badge {% if skills.ai_video_editor.installed %}ok{% else %}warn{% endif %}">{{ 'Installed' if skills.ai_video_editor.installed else 'Local Only' }}</span>
+      </div>
+      <p class="muted">Talking-head silence &amp; mistake cutter + motion-graphics styles (EN/HI).</p>
+      <div class="skill-pills">
+        {% for s in skills.ai_video_editor.styles %}
+          <span class="skill-pill">{{ s.title }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-head">
+        <h4>Faceless Shorts</h4>
+        <span class="badge {% if skills.faceless_shorts.installed %}ok{% else %}warn{% endif %}">{{ 'Installed' if skills.faceless_shorts.installed else 'Local Only' }}</span>
+      </div>
+      <p class="muted">Code-drawn 9:16 narrated Shorts with Kokoro AI voice &amp; word-synced captions.</p>
+      <div class="skill-pills">
+        {% for s in skills.faceless_shorts.styles %}
+          <span class="skill-pill">{{ s.title }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-head">
+        <h4>Cinematic Film</h4>
+        <span class="badge {% if skills.cinematic_film.installed %}ok{% else %}warn{% endif %}">{{ 'Installed' if skills.cinematic_film.installed else 'Local Only' }}</span>
+      </div>
+      <p class="muted">Documentary &amp; explainer films with continuous camera moves, maps, SFX &amp; captions.</p>
+      <div class="skill-pills">
+        {% for look in skills.cinematic_film.looks %}
+          <span class="skill-pill">{{ look.title }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-head">
+        <h4>SAM Stickman Animation</h4>
+        <span class="badge {% if skills.sam_stickman.installed %}ok{% else %}warn{% endif %}">{{ 'Ready' if skills.sam_stickman.installed else 'Local Only' }}</span>
+      </div>
+      <p class="muted">2D Qt6/C++ frame-by-frame stick figure rigging, IK, onion skinning &amp; .stk/.nodes conversion.</p>
+      {% if skills.sam_stickman.installed %}
+        <button type="button" id="launch-sam-btn" style="margin-top: 12px;">Launch SAM Desktop App</button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="skill-card" style="margin-top: 12px;">
+    <div class="skill-card-head">
+      <h4>Scenario MCP Suite</h4>
+      <span class="badge {% if skills.scenario.installed %}ok{% else %}warn{% endif %}">{{ skills.scenario.count }} skills</span>
+    </div>
+    <div class="skill-pills">
+      {% for s in skills.scenario.skills %}
+        <span class="skill-pill">{{ s }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="panel-card" style="margin-top: 16px;">
+  <h3>Skill Workflow &amp; Prompt Builder</h3>
+  <p class="muted">Generate a structured brief and CLI command following the exact rules of your selected skill.</p>
+  <form id="skill-prompt-form">
+    <div class="row">
+      <div>
+        <label>Skill</label>
+        <select name="skill_type">
+          <option value="ai-video-editor">AI Video Editor</option>
+          <option value="faceless-shorts">Faceless Shorts</option>
+          <option value="cinematic-film">Cinematic Film</option>
+          <option value="scenario" selected>Scenario MCP (AI Media)</option>
+        </select>
+      </div>
+      <div>
+        <label>Style / Lane</label>
+        <select name="style">
+          <optgroup label="Scenario Lanes">
+            <option value="txt2img" selected>txt2img (Image)</option>
+            <option value="img2img">img2img (Edit / Inpaint)</option>
+            <option value="txt2video">txt2video (Video)</option>
+            <option value="img2video">img2video (Animate Still)</option>
+            <option value="txt2audio">txt2audio (Music / SFX / TTS)</option>
+            <option value="textures">Seamless Texture</option>
+            <option value="skyboxes">360 Skybox</option>
+            <option value="sonilo">Sonilo Video Score</option>
+          </optgroup>
+          <optgroup label="AI Video Editor">
+            <option value="warm-canvas">warm-canvas</option>
+            <option value="creator-motion-graphics">creator-motion-graphics</option>
+            <option value="clean-tech">clean-tech</option>
+            <option value="data-story">data-story</option>
+            <option value="chalk-talk">chalk-talk</option>
+          </optgroup>
+          <optgroup label="Faceless Shorts">
+            <option value="deep-dive">deep-dive</option>
+            <option value="night-file">night-file</option>
+            <option value="inside-out">inside-out</option>
+            <option value="stick-story">stick-story</option>
+            <option value="paper-atlas">paper-atlas</option>
+            <option value="tall-tale">tall-tale</option>
+          </optgroup>
+          <optgroup label="Cinematic Film">
+            <option value="wall">wall</option>
+            <option value="studio">studio</option>
+            <option value="blueprint">blueprint</option>
+            <option value="night">night</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Topic / Subject</label><input type="text" name="topic" placeholder="e.g. What happens if you stop sleeping" required></div>
+      <div><label>Language</label><select name="language"><option value="en" selected>English</option><option value="hi">Hindi</option><option value="auto">Auto / Mixed</option></select></div>
+    </div>
+    <label>Extra notes (optional)</label>
+    <input type="text" name="extra" placeholder="Mood, camera move, aspect ratio, pacing...">
+    <button type="submit">Build Brief &amp; Command</button>
+  </form>
+  <div id="skill-prompt-output" class="hidden" style="margin-top: 14px;"></div>
+</section>
+{% endblock %}

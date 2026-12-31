@@ -1,0 +1,127 @@
+{% extends "studio_layout.html" %}
+{% block title %}Settings &amp; API Key — My Media Studio{% endblock %}
+{% block page_kicker %}Preferences{% endblock %}
+{% block page_title %}Settings &amp; API Key{% endblock %}
+{% block page_desc %}Configure your encrypted personal Gemini API key, accent theme, accessibility preferences, and default tool presets.{% endblock %}
+
+{% block studio_content %}
+<div id="account-toast" class="account-toast hidden" role="status" aria-live="polite"></div>
+
+{% if not current_user %}
+  <section class="panel-card">
+    <h3>Sign in to save personal settings</h3>
+    <p class="muted">Your studio defaults, accent theme, and Fernet-encrypted Gemini API key are linked to your account.</p>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+      <a href="{{ url_for('login_page', next='/settings') }}" class="hero-btn hero-btn-primary">Sign in</a>
+      <a href="{{ url_for('signup_page', next='/settings') }}" class="hero-btn hero-btn-ghost">Create Account</a>
+    </div>
+  </section>
+{% else %}
+  <section class="panel-card">
+    <h3>Personal Google Gemini API Key</h3>
+    <p class="muted">Encrypted at rest with Fernet so the AI Studio Agent automatically connects to your own Google Gemini account whenever you sign in.</p>
+    <div class="agent-conn-bar" style="margin-top: 14px; margin-bottom: 0;">
+      <div id="acct-gemini-status" style="margin-bottom: 10px;">
+        {% if agent_connected %}
+          <span class="badge ok" style="margin: 0;">Saved &middot; {{ agent_masked_key }}</span>
+        {% else %}
+          <span class="badge warn" style="margin: 0;">Not Connected</span>
+        {% endif %}
+      </div>
+      <form id="acct-gemini-form">
+        <div class="agent-conn-row">
+          <input type="password" id="acct-gemini-input" name="api_key" placeholder="Paste Gemini API key to save or replace...">
+          <button type="submit">Save Key</button>
+        </div>
+      </form>
+      {% if agent_connected %}
+        <button type="button" id="acct-gemini-delete-btn" class="btn-inline btn-danger" style="margin-top: 12px;">Remove Saved Key</button>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel-card" style="margin-top: 16px;">
+    <form id="settings-form">
+      <h3>Studio Defaults</h3>
+      <p class="muted">Pre-selected automatically across Shorts, Video Lab, Audio Lab, and the AI Agent.</p>
+      <div class="row-3">
+        <div>
+          <label for="set_aspect">Default Shorts Aspect</label>
+          <select name="default_aspect" id="set_aspect">
+            <option value="vertical_blur" {% if user_settings.default_aspect == 'vertical_blur' %}selected{% endif %}>9:16 Blur Background</option>
+            <option value="vertical" {% if user_settings.default_aspect == 'vertical' %}selected{% endif %}>9:16 Center Crop</option>
+            <option value="original" {% if user_settings.default_aspect == 'original' %}selected{% endif %}>Keep Original Shape</option>
+          </select>
+        </div>
+        <div>
+          <label for="set_clip_len">Default Clip Length</label>
+          <select name="default_clip_length" id="set_clip_len">
+            <option value="15" {% if user_settings.default_clip_length == 15 %}selected{% endif %}>15 seconds</option>
+            <option value="30" {% if user_settings.default_clip_length == 30 %}selected{% endif %}>30 seconds</option>
+            <option value="60" {% if user_settings.default_clip_length == 60 %}selected{% endif %}>60 seconds</option>
+          </select>
+        </div>
+        <div>
+          <label for="set_quality">Default Download Quality</label>
+          <select name="default_quality" id="set_quality">
+            <option value="best" {% if user_settings.default_quality == 'best' %}selected{% endif %}>Best Available</option>
+            <option value="1080" {% if user_settings.default_quality == '1080' %}selected{% endif %}>1080p</option>
+            <option value="720" {% if user_settings.default_quality == '720' %}selected{% endif %}>720p</option>
+            <option value="mp3" {% if user_settings.default_quality == 'mp3' %}selected{% endif %}>MP3 Audio</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="set_model">Default Gemini Model</label>
+          <select name="default_model" id="set_model">
+            {% for m in agent_models %}
+              <option value="{{ m.id }}" {% if user_settings.default_model == m.id %}selected{% endif %}>{{ m.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="set_tts">Default TTS Voice</label>
+          <select name="default_tts_voice" id="set_tts">
+            {% for v in tts_voices %}
+              <option value="{{ v.id }}" {% if user_settings.default_tts_voice == v.id %}selected{% endif %}>{{ v.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="set_lang">Default Language</label>
+          <select name="default_language" id="set_lang">
+            <option value="auto" {% if user_settings.default_language == 'auto' %}selected{% endif %}>Auto Detect</option>
+            <option value="en" {% if user_settings.default_language == 'en' %}selected{% endif %}>English</option>
+            <option value="hi" {% if user_settings.default_language == 'hi' %}selected{% endif %}>Hindi</option>
+            <option value="es" {% if user_settings.default_language == 'es' %}selected{% endif %}>Spanish</option>
+            <option value="fr" {% if user_settings.default_language == 'fr' %}selected{% endif %}>French</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <h3>Appearance &amp; Accessibility</h3>
+      <label>Studio Accent Theme</label>
+      <input type="hidden" name="accent_theme" id="set_theme_input" value="{{ user_settings.accent_theme }}">
+      <div class="theme-swatches">
+        <button type="button" class="theme-swatch {% if user_settings.accent_theme in ('emerald', 'emerald_teal', 'pink_blue') %}active{% endif %}" data-theme-pick="emerald">Emerald</button>
+        <button type="button" class="theme-swatch {% if user_settings.accent_theme in ('indigo', 'indigo_cyan') %}active{% endif %}" data-theme-pick="indigo">Indigo</button>
+        <button type="button" class="theme-swatch {% if user_settings.accent_theme == 'cyan' %}active{% endif %}" data-theme-pick="cyan">Cyan</button>
+        <button type="button" class="theme-swatch {% if user_settings.accent_theme in ('amber', 'amber_rose') %}active{% endif %}" data-theme-pick="amber">Amber</button>
+      </div>
+
+      <div class="row">
+        <label class="checkbox-row"><input type="checkbox" name="default_caption_burn" value="1" {% if user_settings.default_caption_burn %}checked{% endif %}><span>Burn captions by default</span></label>
+        <label class="checkbox-row"><input type="checkbox" name="default_lufs" value="1" {% if user_settings.default_lufs %}checked{% endif %}><span>Normalize audio to &minus;14 LUFS by default</span></label>
+      </div>
+      <div class="row">
+        <label class="checkbox-row"><input type="checkbox" name="auto_scroll_results" value="1" {% if user_settings.auto_scroll_results %}checked{% endif %}><span>Auto-scroll to results</span></label>
+        <label class="checkbox-row"><input type="checkbox" name="reduced_motion" value="1" {% if user_settings.reduced_motion %}checked{% endif %}><span>Reduced motion mode</span></label>
+      </div>
+      <button type="submit">Save Settings</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

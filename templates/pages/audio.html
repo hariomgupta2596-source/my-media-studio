@@ -1,0 +1,207 @@
+{% extends "studio_layout.html" %}
+{% block title %}Audio Lab — My Media Studio{% endblock %}
+{% block page_kicker %}04 &middot; Audio Lab{% endblock %}
+{% block page_title %}Audio Lab{% endblock %}
+{% block page_desc %}Generate neural voiceovers with Edge-TTS, transcribe locally with faster-whisper, convert/EQ/trim audio, mix tracks, or render MP4 waveform videos.{% endblock %}
+
+{% block studio_content %}
+<section class="panel-card">
+  <div class="subtabs">
+    <button type="button" class="subtab-btn active" data-subpane="aud-tts">AI Voiceover (TTS)</button>
+    <button type="button" class="subtab-btn" data-subpane="aud-whisper">Transcribe (Whisper)</button>
+    <button type="button" class="subtab-btn" data-subpane="aud-edit">Convert / EQ / Trim</button>
+    <button type="button" class="subtab-btn" data-subpane="aud-mix">Mix / Join Audio</button>
+    <button type="button" class="subtab-btn" data-subpane="aud-viz">Waveform Video</button>
+  </div>
+
+  <div class="subpane active" id="aud-tts">
+    <h3>AI Voiceover Generator (Edge-TTS + Offline Fallback)</h3>
+    <p class="muted">Generate natural English, Hindi, Spanish, or French narration for Shorts, explainers, and videos.</p>
+    <form data-async-endpoint="/api/audio/tts">
+      <label for="tts_text">Script / text to speak (max 5,000 chars)</label>
+      <textarea name="text" id="tts_text" placeholder="Type your voiceover script here..." required></textarea>
+      <div class="row">
+        <div>
+          <label>Voice</label>
+          <select name="voice">
+            {% for v in tts_voices %}
+              <option value="{{ v.id }}" {% if user_settings.default_tts_voice == v.id %}selected{% endif %}>{{ v.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Format</label>
+          <select name="out_format">
+            <option value="mp3" selected>MP3</option>
+            <option value="wav">WAV</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label-row"><label>Speed adjustment</label><span class="val-badge" id="tts-rate-val">0%</span></div>
+          <input type="range" class="studio-slider" name="rate_pct" min="-40" max="40" step="5" value="0" data-badge="tts-rate-val" data-suffix="%">
+        </div>
+        <div>
+          <div class="label-row"><label>Pitch shift</label><span class="val-badge" id="tts-pitch-val">0Hz</span></div>
+          <input type="range" class="studio-slider" name="pitch_hz" min="-20" max="20" step="2" value="0" data-badge="tts-pitch-val" data-suffix="Hz">
+        </div>
+      </div>
+      <button type="submit">Generate Voiceover</button>
+    </form>
+  </div>
+
+  <div class="subpane" id="aud-whisper">
+    <h3>Local Whisper Speech-to-Text (.txt &amp; .srt)</h3>
+    <p class="muted">Runs locally with <code>faster-whisper</code> (no API key). First run downloads the selected model once.</p>
+    <form data-async-endpoint="/api/audio/transcribe" enctype="multipart/form-data">
+      <label>Audio or video file</label>
+      <input type="file" name="media_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.mov,.mkv,.webm,audio/*,video/*" required>
+      <div class="row">
+        <div>
+          <label>Language</label>
+          <select name="language">
+            <option value="auto" {% if user_settings.default_language == 'auto' %}selected{% endif %}>Auto Detect</option>
+            <option value="en" {% if user_settings.default_language == 'en' %}selected{% endif %}>English</option>
+            <option value="hi" {% if user_settings.default_language == 'hi' %}selected{% endif %}>Hindi</option>
+            <option value="es" {% if user_settings.default_language == 'es' %}selected{% endif %}>Spanish</option>
+            <option value="fr" {% if user_settings.default_language == 'fr' %}selected{% endif %}>French</option>
+          </select>
+        </div>
+        <div>
+          <label>Model size</label>
+          <select name="model_size">
+            <option value="tiny" selected>tiny (fastest, ~75 MB)</option>
+            <option value="base">base (balanced, ~145 MB)</option>
+            <option value="small">small (accurate, ~480 MB)</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Transcribe Locally</button>
+    </form>
+  </div>
+
+  <div class="subpane" id="aud-edit">
+    <h3>Audio Converter, Trimmer, EQ &amp; Loudness Lab</h3>
+    <form data-async-endpoint="/api/audio/process" enctype="multipart/form-data">
+      <label>Audio or video file (extracts audio automatically from video)</label>
+      <input type="file" name="audio_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.mov,.mkv,.webm,audio/*,video/*" required>
+      <div class="row-3">
+        <div>
+          <label>Output format</label>
+          <select name="out_format">
+            <option value="mp3" selected>MP3</option>
+            <option value="wav">WAV</option>
+            <option value="m4a">M4A</option>
+            <option value="ogg">OGG</option>
+            <option value="flac">FLAC</option>
+          </select>
+        </div>
+        <div>
+          <label>Bitrate</label>
+          <select name="bitrate">
+            <option value="128k">128 kbps</option>
+            <option value="192k" selected>192 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="320k">320 kbps</option>
+          </select>
+        </div>
+        <div>
+          <label>EQ Preset</label>
+          <select name="eq_preset">
+            {% for k, label in eq_presets.items() %}
+              <option value="{{ k }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="row-4">
+        <div><label>Start (opt)</label><input type="text" name="start_time" placeholder="00:00"></div>
+        <div><label>End (opt)</label><input type="text" name="end_time" placeholder="01:00"></div>
+        <div><label>Fade in (s)</label><input type="number" name="fade_in" value="0" min="0" max="15" step="0.5"></div>
+        <div><label>Fade out (s)</label><input type="number" name="fade_out" value="0" min="0" max="15" step="0.5"></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label-row"><label>Speed</label><span class="val-badge" id="aud-spd-val">1.0</span></div>
+          <input type="range" class="studio-slider" name="speed" min="0.5" max="2" step="0.05" value="1.0" data-badge="aud-spd-val" data-suffix="x">
+        </div>
+        <div>
+          <div class="label-row"><label>Volume</label><span class="val-badge" id="aud-vol-val">1.0</span></div>
+          <input type="range" class="studio-slider" name="volume" min="0.1" max="3" step="0.1" value="1.0" data-badge="aud-vol-val" data-suffix="x">
+        </div>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" name="normalize_lufs" value="1" {% if user_settings.default_lufs %}checked{% endif %}><span>Normalize loudness to &minus;14 LUFS</span></label>
+      <button type="submit">Process Audio</button>
+    </form>
+  </div>
+
+  <div class="subpane" id="aud-mix">
+    <h3>Mix or Join Two Audio Tracks</h3>
+    <form data-async-endpoint="/api/audio/mix" enctype="multipart/form-data">
+      <div class="row">
+        <div><label>Track A (main / voice)</label><input type="file" name="audio_a" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required></div>
+        <div><label>Track B (music / second clip)</label><input type="file" name="audio_b" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required></div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Mode</label>
+          <select name="mode">
+            <option value="mix" selected>Mix together (loops Track B)</option>
+            <option value="concat">Join end-to-end (A then B)</option>
+          </select>
+        </div>
+        <div>
+          <label>Output format</label>
+          <select name="out_format">
+            <option value="mp3" selected>MP3</option>
+            <option value="wav">WAV</option>
+            <option value="m4a">M4A</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="label-row"><label>Track A volume</label><span class="val-badge" id="mxa-val">1.0</span></div>
+          <input type="range" class="studio-slider" name="vol_a" min="0.1" max="2" step="0.05" value="1.0" data-badge="mxa-val">
+        </div>
+        <div>
+          <div class="label-row"><label>Track B volume</label><span class="val-badge" id="mxb-val">0.35</span></div>
+          <input type="range" class="studio-slider" name="vol_b" min="0.05" max="2" step="0.05" value="0.35" data-badge="mxb-val">
+        </div>
+      </div>
+      <button type="submit">Combine Audio</button>
+    </form>
+  </div>
+
+  <div class="subpane" id="aud-viz">
+    <h3>Audio Waveform Visualizer Video (MP4)</h3>
+    <p class="muted">Turn any podcast clip, voiceover, or song into a shareable MP4 visualizer.</p>
+    <form data-async-endpoint="/api/audio/visualizer" enctype="multipart/form-data">
+      <label>Audio file</label>
+      <input type="file" name="audio_file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required>
+      <label>Title displayed on video (optional)</label>
+      <input type="text" name="title" maxlength="50" placeholder="e.g. Episode 01 — Highlights">
+      <div class="row-3">
+        <div>
+          <label>Wave style</label>
+          <select name="style">
+            <option value="bars" selected>Bars (p2p)</option>
+            <option value="line">Centered Line</option>
+          </select>
+        </div>
+        <div>
+          <label>Aspect ratio</label>
+          <select name="aspect">
+            <option value="16:9" selected>16:9 Landscape</option>
+            <option value="9:16">9:16 Vertical</option>
+            <option value="1:1">1:1 Square</option>
+          </select>
+        </div>
+        <div><label>Accent color</label><input type="color" name="color" value="#3ecf8e"></div>
+      </div>
+      <button type="submit">Render Visualizer MP4</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

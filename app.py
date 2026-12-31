@@ -86,7 +86,7 @@ def _safe_next_url(raw_next):
     target = (raw_next or "").strip()
     if target and target.startswith("/") and not target.startswith("//"):
         return target
-    return url_for("home") + "#studio"
+    return url_for("agent_page")
 
 
 def _record_job_owner(job_id, category="", title=""):
@@ -144,19 +144,41 @@ def _auth_page_context(mode, **extra):
     return ctx
 
 
+@app.route("/favicon.ico")
+def favicon_ico():
+    return send_from_directory(os.path.join(app.root_path, "static"), "favicon.ico", mimetype="image/vnd.microsoft.icon")
+
+
 @app.errorhandler(413)
 def file_too_large(_e):
     if request.path.startswith("/api/") or request.path.startswith("/start-"):
         return jsonify({"error": "Uploaded file is too large (max 500 MB)."}), 413
-    return render_template("index.html", **_page_context(error="Uploaded file is too large (max 500 MB).")), 413
+    return render_template("pages/shorts.html", **_page_context(active_page="shorts", error="Uploaded file is too large (max 500 MB).")), 413
 
 
 # ============================================================
-# Classic Video Downloader, Shorts Slicer & Custom Clip Routes
+# Multi-Page Website & Dedicated Studio Routes
 # ============================================================
 
 @app.route("/", methods=["GET", "POST"])
 def home():
+    if request.method == "POST":
+        return shorts_page()
+    return render_template("home.html", **_page_context(active_page="home"))
+
+
+@app.route("/studio")
+def studio_redirect():
+    return redirect(url_for("agent_page"))
+
+
+@app.route("/agent")
+def agent_page():
+    return render_template("pages/agent.html", **_page_context(active_page="agent"))
+
+
+@app.route("/shorts", methods=["GET", "POST"])
+def shorts_page():
     video = None
     error = None
     if request.method == "POST":
@@ -169,8 +191,47 @@ def home():
                 video = video_ops.fetch_video_info(url)
             except Exception as e:
                 error = f"Could not fetch video info: {e}"
-    return render_template("index.html", **_page_context(video=video, error=error))
+    return render_template("pages/shorts.html", **_page_context(active_page="shorts", video=video, error=error))
 
+
+@app.route("/video")
+def video_page():
+    return render_template("pages/video.html", **_page_context(active_page="video"))
+
+
+@app.route("/audio")
+def audio_page():
+    return render_template("pages/audio.html", **_page_context(active_page="audio"))
+
+
+@app.route("/image")
+def image_page():
+    return render_template("pages/image.html", **_page_context(active_page="image"))
+
+
+@app.route("/skills")
+def skills_page():
+    return render_template("pages/skills.html", **_page_context(active_page="skills"))
+
+
+@app.route("/library")
+def library_page():
+    return render_template("pages/library.html", **_page_context(active_page="library"))
+
+
+@app.route("/profile")
+def profile_page():
+    return render_template("pages/profile.html", **_page_context(active_page="profile"))
+
+
+@app.route("/settings")
+def settings_page():
+    return render_template("pages/settings.html", **_page_context(active_page="settings"))
+
+
+# ============================================================
+# Classic Video Downloader, Shorts Slicer & Custom Clip Routes
+# ============================================================
 
 @app.route("/upload", methods=["POST"])
 def upload_video():
@@ -180,9 +241,9 @@ def upload_video():
             request.files.get("video_file"),
             request.files.get("subtitle_file"),
         )
-        return render_template("index.html", **_page_context(video=video_ctx))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", video=video_ctx))
     except Exception as e:
-        return render_template("index.html", **_page_context(error=str(e)))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=str(e)))
 
 
 @app.route("/local-thumb/<filename>")
@@ -199,14 +260,14 @@ def download():
     url = request.form.get("url", "").strip()
     quality = request.form.get("quality", "best").strip()
     if not url:
-        return render_template("index.html", **_page_context(error="Missing video link."))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error="Missing video link."))
     if quality not in ("best", "mp3") and not quality.isdigit():
-        return render_template("index.html", **_page_context(error="Invalid download quality selected."))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error="Invalid download quality selected."))
     try:
         filepath, download_name = video_ops.download_url_media(url, quality)
         return send_file(filepath, as_attachment=True, download_name=download_name)
     except Exception as e:
-        return render_template("index.html", **_page_context(error=f"Could not download: {e}"))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=f"Could not download: {e}"))
 
 
 @app.route("/download-thumbnail", methods=["POST"])
@@ -214,14 +275,14 @@ def download_thumbnail():
     cleanup_old_files()
     url = request.form.get("url", "").strip()
     if not url:
-        return render_template("index.html", **_page_context(error="Missing video link."))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error="Missing video link."))
     try:
         buf, content_type, filename, video_ctx = video_ops.download_url_thumbnail(url)
         if not buf:
-            return render_template("index.html", **_page_context(video=video_ctx, error="No thumbnail available for this video."))
+            return render_template("pages/shorts.html", **_page_context(active_page="shorts", video=video_ctx, error="No thumbnail available for this video."))
         return send_file(buf, mimetype=content_type, as_attachment=True, download_name=filename)
     except Exception as e:
-        return render_template("index.html", **_page_context(error=f"Could not download thumbnail: {e}"))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=f"Could not download thumbnail: {e}"))
 
 
 @app.route("/download-subtitles", methods=["POST"])
@@ -232,7 +293,7 @@ def download_subtitles():
     if fmt not in ("txt", "srt"):
         fmt = "txt"
     if not url:
-        return render_template("index.html", **_page_context(error="Missing video link."))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error="Missing video link."))
 
     os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
     sub_dir = os.path.join(DOWNLOAD_FOLDER, f"sub_{new_job_id()}")
@@ -241,8 +302,9 @@ def download_subtitles():
         info, lang, src_sub = video_ops.fetch_url_subtitles(url, sub_dir)
         if not lang:
             return render_template(
-                "index.html",
+                "pages/shorts.html",
                 **_page_context(
+                    active_page="shorts",
                     video=video_ops.build_video_context(info, url),
                     error="No subtitles or captions were found for this video.",
                 ),
@@ -270,7 +332,7 @@ def download_subtitles():
             download_name=f"{base_name}.{lang}.txt",
         )
     except Exception as e:
-        return render_template("index.html", **_page_context(error=f"Could not download transcript: {e}"))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=f"Could not download transcript: {e}"))
     finally:
         shutil.rmtree(sub_dir, ignore_errors=True)
 
@@ -332,7 +394,7 @@ def create_shorts():
     try:
         url, clip_length, max_clips, aspect, burn_captions, hook_text = video_ops.validate_batch_params(request.form)
     except ValueError as e:
-        return render_template("index.html", **_page_context(error=str(e)))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=str(e)))
     cleanup_old_files(protect_url=url)
     job_id = new_job_id()
     try:
@@ -340,12 +402,12 @@ def create_shorts():
             job_id, url, clip_length, max_clips, aspect, burn_captions, hook_text
         )
         return render_template(
-            "index.html",
-            **_page_context(video=video_ctx, shorts=clips, source_title=video_ctx["title"], job_id=job_id),
+            "pages/shorts.html",
+            **_page_context(active_page="shorts", video=video_ctx, shorts=clips, source_title=video_ctx["title"], job_id=job_id),
         )
     except Exception as e:
         shutil.rmtree(os.path.join(SHORTS_FOLDER, job_id), ignore_errors=True)
-        return render_template("index.html", **_page_context(error=f"Could not create shorts: {e}"))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=f"Could not create shorts: {e}"))
 
 
 @app.route("/create-custom-short", methods=["POST"])
@@ -355,7 +417,7 @@ def create_custom_short():
             request.form
         )
     except ValueError as e:
-        return render_template("index.html", **_page_context(error=str(e)))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=str(e)))
     cleanup_old_files(protect_url=url)
     job_id = new_job_id()
     try:
@@ -363,12 +425,12 @@ def create_custom_short():
             job_id, url, start_sec, end_sec, aspect, output_format, burn_captions, hook_text
         )
         return render_template(
-            "index.html",
-            **_page_context(video=video_ctx, shorts=clips, source_title=video_ctx["title"], job_id=job_id),
+            "pages/shorts.html",
+            **_page_context(active_page="shorts", video=video_ctx, shorts=clips, source_title=video_ctx["title"], job_id=job_id),
         )
     except Exception as e:
         shutil.rmtree(os.path.join(SHORTS_FOLDER, job_id), ignore_errors=True)
-        return render_template("index.html", **_page_context(error=f"Could not create custom short: {e}"))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error=f"Could not create custom short: {e}"))
 
 
 @app.route("/shorts/<job_id>/<filename>")
@@ -392,7 +454,7 @@ def download_all_shorts(job_id):
         abort(404)
     job_dir = os.path.abspath(os.path.join(SHORTS_FOLDER, job_id))
     if not os.path.isdir(job_dir):
-        return render_template("index.html", **_page_context(error="Shorts folder not found."))
+        return render_template("pages/shorts.html", **_page_context(active_page="shorts", error="Shorts folder not found."))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
         for name in sorted(os.listdir(job_dir)):

@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+{% block title %}My Media Studio — Video, Audio, Image &amp; AI Agent Workbench{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v=asset_ver) }}">
+{% endblock %}
+
+{% block body %}
+<main>
+  <!-- Hero (Screen Studio / Krea / Arcade principles) -->
+  <section class="lp-hero">
+    <div class="container">
+      <div class="lp-ruler" aria-hidden="true">
+        <span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span><span>01:15</span>
+      </div>
+
+      <div class="lp-hero-inner">
+        <div class="lp-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>6 Dedicated Workspaces &middot; Multi-Provider Auth &middot; BYO Gemini Key</span>
+        </div>
+
+        <h1>One studio for every video, audio &amp; image job.</h1>
+        <p class="lp-hero-sub">
+          No more jumping between six cluttered tabs. Open a dedicated page for Shorts slicing, silence auto-cut, neural voiceovers, Whisper transcription, thumbnail grading, or talk directly to your Gemini-powered AI agent.
+        </p>
+
+        <!-- Interactive Command Launcher → /agent -->
+        <form class="lp-prompt-box" id="hero-agent-form">
+          <textarea id="hero-agent-prompt" placeholder="Ask the studio agent: e.g. Slice my clip into 3 vertical 9:16 Shorts with hook banner 'Part {n}'..."></textarea>
+          <div class="lp-prompt-foot">
+            <span class="lp-prompt-note">Launches straight into AI Studio Agent</span>
+            <button type="submit" class="lp-prompt-submit">Run in Agent &rarr;</button>
+          </div>
+        </form>
+
+        <div class="lp-prompt-chips">
+          <button type="button" class="lp-chip" data-hero-prompt="Generate a cinematic 9:16 AI image of a dark minimal creator desk with emerald rim lighting.">AI Image</button>
+          <button type="button" class="lp-chip" data-hero-prompt="Generate a 10s 9:16 AI video of ocean waves hitting dark volcanic rock at sunrise with ambient sound.">AI Video</button>
+          <button type="button" class="lp-chip" data-hero-prompt="Auto-cut all silences from my attached video and normalize loudness to -14 LUFS.">Auto-Cut Silence</button>
+          <button type="button" class="lp-chip" data-hero-prompt="Generate a crisp English voiceover announcing our new creator studio launch.">Voiceover TTS</button>
+          <button type="button" class="lp-chip" data-hero-prompt="Turn my image into a 1280x720 YouTube thumbnail with headline 'LESS WORK' and badge 'NEW'.">Thumbnail</button>
+        </div>
+
+        <div class="lp-hero-ctas">
+          <a href="{{ url_for('agent_page') }}" class="hero-btn hero-btn-primary">Open Studio Workspace</a>
+          {% if current_user %}
+            <a href="{{ url_for('profile_page') }}" class="hero-btn hero-btn-ghost">Open Profile &amp; Settings</a>
+          {% else %}
+            <a href="{{ url_for('signup_page') }}" class="hero-btn hero-btn-ghost">Create Free Account</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Asymmetric Bento Feature Showcase (21st.dev bento-grid-01 & bento-mini-ui) -->
+  <section class="lp-section" id="features">
+    <div class="container">
+      <div class="lp-section-head">
+        <span class="section-kicker">Dedicated Pages</span>
+        <h2>Every tool gets its own clean workspace.</h2>
+        <p>Click any card to open that dedicated page — no cramped single-page forms competing for attention.</p>
+      </div>
+
+      <div class="bento-grid">
+        <a href="{{ url_for('agent_page') }}" class="bento-card bento-span-7">
+          <div class="bento-preview" aria-hidden="true">
+            <div class="mini-chat-row">
+              <div class="mini-bubble u">Slice my clip into 3 vertical Shorts with captions &amp; hooks.</div>
+              <div class="mini-bubble a">&rarr; running slice_shorts(aspect=&quot;9:16_blur&quot;, hooks=true)</div>
+              <div class="mini-bubble a">&rarr; ready: 3 MP4 clips + ZIP bundle</div>
+            </div>
+          </div>
+          <div class="bento-copy">
+            <div>
+              <h3>AI Studio Agent</h3>
+              <p>Connect your own Google Gemini API key to generate Nano Banana images, Omni 1.2 videos, and orchestrate 20 studio tools through natural chat.</p>
+            </div>
+            <span class="bento-arrow">/agent &rarr;</span>
+          </div>
+        </a>
+
+        <a href="{{ url_for('shorts_page') }}" class="bento-card bento-span-5">
+          <div class="bento-preview" aria-hidden="true">
+            <div class="mini-frame-row">
+              <div class="mini-phone"><span>HOOK</span><div class="mini-phone-clip"></div><span>CC</span></div>
+              <div class="mini-phone"><span>PART 2</span><div class="mini-phone-clip"></div><span>9:16</span></div>
+              <div class="mini-phone"><span>GIF</span><div class="mini-phone-clip"></div><span>12fps</span></div>
+            </div>
+          </div>
+          <div class="bento-copy">
+            <div>
+              <h3>Shorts &amp; Downloads</h3>
+              <p>Fetch public links or upload local files. Dual range slider, chapter picker, blur framing, hook banners, captions, GIF &amp; MP3 export.</p>
+            </div>
+            <span class="bento-arrow">/shorts &rarr;</span>
+          </div>
+        </a>
+
+        <a href="{{ url_for('video_page') }}" class="bento-card bento-span-5">
+          <div class="bento-preview" aria-hidden="true">
+            <div class="mini-timeline">
+              <div class="mini-seg" style="flex: 2.2;"></div>
+              <div class="mini-seg cut" style="flex: 0.7;"></div>
+              <div class="mini-seg" style="flex: 1.8;"></div>
+              <div class="mini-seg cut" style="flex: 0.9;"></div>
+              <div class="mini-seg" style="flex: 2.6;"></div>
+            </div>
+            <div class="mini-srt">Auto-cut pauses &middot; Normalized to -14 LUFS</div>
+          </div>
+          <div class="bento-copy">
+            <div>
+              <h3>Video Lab</h3>
+              <p>Talking-head silence remover, format/speed/CRF converter, 2&ndash;8 clip merger, audio mixer, frame sheets, and Ken Burns slideshows.</p>
+            </div>
+            <span class="bento-arrow">/video &rarr;</span>
+          </div>
+        </a>
+
+        <a href="{{ url_for('audio_page') }}" class="bento-card bento-span-7">
+          <div class="bento-preview" aria-hidden="true">
+            <div class="mini-wave">
+              <span style="height:32%"></span><span style="height:68%"></span><span style="height:45%"></span>
+              <span style="height:90%"></span><span style="height:56%"></span><span style="height:34%"></span>
+              <span style="height:78%"></span><span style="height:100%"></span><span style="height:64%"></span>
+              <span style="height:40%"></span><span style="height:82%"></span><span style="height:50%"></span>
+              <span style="height:70%"></span><span style="height:28%"></span><span style="height:60%"></span>
+              <span style="height:86%"></span><span style="height:44%"></span><span style="height:36%"></span>
+            </div>
+            <div class="mini-srt">00:00:01,200 &rarr; 00:00:04,800 &nbsp; &quot;Welcome back to the studio...&quot;</div>
+          </div>
+          <div class="bento-copy">
+            <div>
+              <h3>Audio Lab</h3>
+              <p>12 neural Edge-TTS voices (English, Hindi, Spanish, French), local faster-whisper (.txt &amp; .srt), EQ presets, mixing, and waveform MP4 videos.</p>
+            </div>
+            <span class="bento-arrow">/audio &rarr;</span>
+          </div>
+        </a>
+
+        <a href="{{ url_for('image_page') }}" class="bento-card bento-span-6">
+          <div class="bento-preview" aria-hidden="true">
+            <div class="mini-thumb-grid">
+              <div class="mini-swatch" style="background: linear-gradient(135deg, #1f2937, #0f172a);">1280&times;720</div>
+              <div class="mini-swatch" style="background: linear-gradient(135deg, #064e3b, #022c22);">2&times;2 Tile</div>
+              <div class="mini-swatch" style="background: linear-gradient(135deg, #312e81, #1e1b4b);">Collage</div>
+            </div>
+          </div>
+          <div class="bento-copy">
+            <div>
+              <h3>Image Lab</h3>
+              <p>Social presets, cinematic color grading, thumbnail headlines &amp; corner badges, seamless 2&times;2 textures, and multi-image grid collages.</p>
+            </div>
+            <span class="bento-arrow">/image &rarr;</span>
+          </div>
+        </a>
+
+        <a href="{{ url_for('skills_page') }}" class="bento-card bento-span-6">
+          <div class="bento-preview" aria-hidden="true">
+            <div class="mini-skill-wall">
+              <span class="mini-skill-tag live">ai-video-editor</span>
+              <span class="mini-skill-tag live">faceless-shorts</span>
+              <span class="mini-skill-tag">cinematic-film</span>
+              <span class="mini-skill-tag">sam-stickman</span>
+              <span class="mini-skill-tag">scenario-textures</span>
+              <span class="mini-skill-tag">scenario-video</span>
+            </div>
+          </div>
+          <div class="bento-copy">
+            <div>
+              <h3>Skills Hub</h3>
+              <p>Inspect installed local media skills, build structured pipeline briefs &amp; commands, and launch the SAM desktop animation app locally.</p>
+            </div>
+            <span class="bento-arrow">/skills &rarr;</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 3-Step Workflow Strip -->
+      <div class="lp-steps">
+        <div class="lp-step">
+          <span class="lp-step-num">01 / INPUT</span>
+          <h4>Paste, upload, or prompt</h4>
+          <p>Drop local video, audio, or image files, load a public link, or describe the outcome directly to the AI Studio Agent.</p>
+        </div>
+        <div class="lp-step">
+          <span class="lp-step-num">02 / PROCESS</span>
+          <h4>Dedicated studio execution</h4>
+          <p>Jobs run asynchronously with live percentage updates using FFmpeg, Whisper, Edge-TTS, Pillow, or your own Gemini key.</p>
+        </div>
+        <div class="lp-step">
+          <span class="lp-step-num">03 / EXPORT</span>
+          <h4>Preview, download, or ZIP</h4>
+          <p>Inspect results inline, grab individual files or ZIP bundles, and find recent outputs organized in your Library page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Comparison Table (21st.dev micka_design/table) -->
+  <section class="lp-section" id="compare">
+    <div class="container">
+      <div class="lp-section-head">
+        <span class="section-kicker">Comparison</span>
+        <h2>How it compares to juggling separate tools.</h2>
+        <p>Built to replace fragmented browser utilities and raw terminal flags with one predictable dark workbench.</p>
+      </div>
+
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th class="col-hl">My Media Studio</th>
+              <th>Separate SaaS Apps</th>
+              <th>Manual CLI Scripts</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Dedicated video, audio, image &amp; Shorts pages</td>
+              <td class="cmp-yes">Included</td>
+              <td class="cmp-no">Split across vendors</td>
+              <td class="cmp-no">No UI</td>
+            </tr>
+            <tr>
+              <td>AI Studio Agent (image, video &amp; tool calling)</td>
+              <td class="cmp-yes">BYO Gemini API key</td>
+              <td class="cmp-mid">Separate credit plans</td>
+              <td class="cmp-no">Manual setup</td>
+            </tr>
+            <tr>
+              <td>Forced export watermarks on local outputs</td>
+              <td class="cmp-yes">None</td>
+              <td class="cmp-no">Common on free tiers</td>
+              <td class="cmp-yes">None</td>
+            </tr>
+            <tr>
+              <td>Talking-head silence auto-cut + &minus;14 LUFS</td>
+              <td class="cmp-yes">Built-in</td>
+              <td class="cmp-mid">Paid tier feature</td>
+              <td class="cmp-mid">Complex FFmpeg flags</td>
+            </tr>
+            <tr>
+              <td>Local Whisper transcription (.txt &amp; .srt)</td>
+              <td class="cmp-yes">Included</td>
+              <td class="cmp-mid">Per-minute billing</td>
+              <td class="cmp-mid">Script required</td>
+            </tr>
+            <tr>
+              <td>Multi-provider auth (Email, Google, GitHub)</td>
+              <td class="cmp-yes">Built-in</td>
+              <td class="cmp-yes">Usually included</td>
+              <td class="cmp-no">N/A</td>
+            </tr>
+            <tr>
+              <td>Per-account encrypted API key &amp; studio defaults</td>
+              <td class="cmp-yes">Fernet encrypted</td>
+              <td class="cmp-no">Locked to vendor</td>
+              <td class="cmp-mid">Local .env files</td>
+            </tr>
+            <tr>
+              <td>Seamless 2&times;2 textures &amp; grid collages</td>
+              <td class="cmp-yes">Built-in</td>
+              <td class="cmp-no">Separate tool</td>
+              <td class="cmp-no">Custom code</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section with Category Tabs & Collapsible Accordion (21st.dev coss-accordion & faq-tabs) -->
+  <section class="lp-section" id="faq">
+    <div class="container">
+      <div class="lp-section-head">
+        <span class="section-kicker">FAQ</span>
+        <h2>Frequently asked questions.</h2>
+        <p>Clear answers on how accounts, Gemini API keys, media tools, and cloud hosting work.</p>
+      </div>
+
+      <div class="faq-layout">
+        <div class="faq-tabs" role="tablist" aria-label="FAQ categories">
+          <button type="button" class="faq-tab active" data-faq-filter="all">All questions</button>
+          <button type="button" class="faq-tab" data-faq-filter="auth">Accounts &amp; Privacy</button>
+          <button type="button" class="faq-tab" data-faq-filter="tools">Media Tools</button>
+          <button type="button" class="faq-tab" data-faq-filter="hosting">Local vs. Cloud</button>
+        </div>
+
+        <div class="faq-list" id="faq-list">
+          <div class="faq-item open" data-faq-cat="auth">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>Do I need Google to sign in, or can I use Email &amp; Password?</span>
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              You can create a regular Email &amp; Password account right away on <code>/signup</code> (passwords are hashed with <code>scrypt</code>). Google OAuth and GitHub OAuth are also supported whenever their client credentials are configured in environment variables.
+            </div>
+          </div>
+
+          <div class="faq-item" data-faq-cat="auth">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How is my Google Gemini API key stored and used?</span>
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              Each user connects their own key from Google AI Studio inside <code>/agent</code> or <code>/settings</code>. Keys are never hardcoded or shared across users — when saved to an account, the key is encrypted with Fernet symmetric encryption before storing it in the database.
+            </div>
+          </div>
+
+          <div class="faq-item" data-faq-cat="tools">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Are the video, audio, and image tools free to run without an API key?</span>
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              Yes. Shorts slicing, GIF export, silence auto-cut, video conversion/merge, Edge-TTS neural voiceovers, local faster-whisper transcription, audio EQ/visualizers, thumbnail overlays, seamless textures, and collages run directly on FFmpeg, Pillow, Edge-TTS, and faster-whisper without a Gemini key. You only need a Gemini key for the AI Studio Agent and AI image/video generation.
+            </div>
+          </div>
+
+          <div class="faq-item" data-faq-cat="tools">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How long are generated clips and files kept in the Library?</span>
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              Temporary uploads and generated media expire automatically after 2 hours during cleanup runs so disk space stays clean. Download finished files (or ZIP bundles) from the output panel or the <code>/library</code> page.
+            </div>
+          </div>
+
+          <div class="faq-item" data-faq-cat="hosting">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What works differently on Vercel vs. running locally?</span>
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              Locally on your machine, you get up to 500 MB uploads, persistent SQLite files, local <code>~/.gemini/config/skills/</code> detection, and one-click launching for desktop apps like SAM. On Vercel containers, HTTP request payloads are capped at 4.5 MB and <code>/tmp</code> resets on cold starts unless connected to persistent storage.
+            </div>
+          </div>
+
+          <div class="faq-item" data-faq-cat="hosting">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I customize my studio defaults and theme across pages?</span>
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              Yes. Open <code>/settings</code> while signed in to save your default Shorts aspect ratio, clip length, download quality, Gemini model, TTS voice, language, reduced-motion preference, and accent theme (Emerald, Indigo, Cyan, or Amber).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="lp-section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-copy">
+          <span class="section-kicker">About</span>
+          <h2 style="margin: 0 0 14px; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -0.025em; color: #f5f5f7;">Built for creators who prefer sharp tools over bloated dashboards.</h2>
+          <p>
+            My Media Studio started as a simple link downloader and Shorts slicer, then grew into a unified multi-page suite combining battle-tested open media libraries with per-user Gemini AI workflows.
+          </p>
+          <p>
+            Every studio module lives on its own focused URL — so you can bookmark <code>/video</code>, <code>/audio</code>, <code>/image</code>, or <code>/agent</code> directly, manage your account cleanly inside <code>/profile</code>, and configure defaults &amp; keys inside <code>/settings</code>.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+            <a href="{{ url_for('agent_page') }}" class="hero-btn hero-btn-primary">Launch Studio</a>
+            <a href="{{ url_for('skills_page') }}" class="hero-btn hero-btn-ghost">View Skills Hub</a>
+          </div>
+        </div>
+
+        <div class="stack-grid" aria-label="Technology stack">
+          <div class="stack-card"><strong>Flask &amp; Gunicorn</strong><span>Multi-page Python backend &amp; async job runner</span></div>
+          <div class="stack-card"><strong>FFmpeg</strong><span>Transcoding, Shorts, silence cut, LUFS &amp; overlays</span></div>
+          <div class="stack-card"><strong>yt-dlp</strong><span>Public media metadata, streams &amp; subtitles</span></div>
+          <div class="stack-card"><strong>faster-whisper</strong><span>Local speech-to-text exporting .txt &amp; .srt</span></div>
+          <div class="stack-card"><strong>Edge-TTS</strong><span>12 neural voices across EN, HI, ES &amp; FR</span></div>
+          <div class="stack-card"><strong>Pillow</strong><span>Grading, thumbnails, seamless tiles &amp; collages</span></div>
+          <div class="stack-card"><strong>Google GenAI SDK</strong><span>BYO-key Interactions API &amp; tool-calling agent</span></div>
+          <div class="stack-card"><strong>SQLite + Fernet</strong><span>scrypt auth, reset tokens &amp; encrypted keys</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="lp-cta">
+    <div class="container">
+      <div class="lp-cta-box">
+        <h2>Ready to build something crisp?</h2>
+        <p>Jump straight into any dedicated workspace or create an account to save your defaults and Gemini key.</p>
+        <div class="lp-hero-ctas">
+          <a href="{{ url_for('agent_page') }}" class="hero-btn hero-btn-primary">Open AI Studio Agent</a>
+          <a href="{{ url_for('shorts_page') }}" class="hero-btn hero-btn-ghost">Slice Shorts &amp; Clips</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -110,14 +110,21 @@
     });
   });
 
-  // Sub-tabs inside studios
+  // Sub-tabs inside studios (with accessible tablist/aria-selected state)
   document.querySelectorAll(".subtabs").forEach((group) => {
+    group.setAttribute("role", "tablist");
     const buttons = group.querySelectorAll(".subtab-btn");
     const container = group.parentElement;
     buttons.forEach((btn) => {
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", btn.classList.contains("active") ? "true" : "false");
       btn.addEventListener("click", () => {
-        buttons.forEach((b) => b.classList.remove("active"));
+        buttons.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
         const target = btn.dataset.subpane;
         container.querySelectorAll(".subpane").forEach((sp) => {
           sp.classList.toggle("active", sp.id === target);
@@ -1331,6 +1338,7 @@
 
   // Initial state from server data-* attributes (ZERO Jinja inside JS!)
   const initialState = document.getElementById("initial-state");
+  const activePage = initialState ? initialState.dataset.activePage : "";
   if (initialState && initialState.dataset.userSettings) {
     try { applyUserSettings(JSON.parse(initialState.dataset.userSettings)); } catch {}
   }
@@ -1348,6 +1356,93 @@
     } catch {}
   }
   renderHistory();
+
+  // Auto-load library items on dedicated /library page
+  if (activePage === "library") {
+    refreshOutputsLibrary();
+  }
+
+  // Prefill prompt on /agent when launched from the home page hero box
+  if (activePage === "agent" && agentInput) {
+    try {
+      const pendingPrompt = sessionStorage.getItem("mms_pending_agent_prompt");
+      if (pendingPrompt) {
+        agentInput.value = pendingPrompt;
+        agentInput.focus();
+        sessionStorage.removeItem("mms_pending_agent_prompt");
+      }
+    } catch {}
+  }
+
+  // Landing page Hero prompt launcher -> /agent
+  const heroAgentForm = document.getElementById("hero-agent-form");
+  const heroAgentPrompt = document.getElementById("hero-agent-prompt");
+  if (heroAgentForm && heroAgentPrompt) {
+    document.querySelectorAll("[data-hero-prompt]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        heroAgentPrompt.value = chip.dataset.heroPrompt || "";
+        heroAgentPrompt.focus();
+      });
+    });
+    heroAgentForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = heroAgentPrompt.value.trim();
+      try {
+        if (val) sessionStorage.setItem("mms_pending_agent_prompt", val);
+      } catch {}
+      window.location.href = "/agent";
+    });
+  }
+
+  // Landing page FAQ accordion + category filter tabs
+  const faqItems = document.querySelectorAll(".faq-item");
+  faqItems.forEach((item) => {
+    const trigger = item.querySelector(".faq-trigger");
+    if (!trigger) return;
+    trigger.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      item.classList.toggle("open", willOpen);
+      trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+  });
+  const faqTabs = document.querySelectorAll(".faq-tab[data-faq-filter]");
+  faqTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const filter = tab.dataset.faqFilter;
+      faqTabs.forEach((t) => t.classList.toggle("active", t === tab));
+      faqItems.forEach((item) => {
+        const match = filter === "all" || item.dataset.faqCat === filter;
+        item.classList.toggle("hidden", !match);
+      });
+    });
+  });
+
+  // Navbar user avatar dropdown menu & sign-out
+  const userMenuBtn = document.getElementById("user-menu-btn");
+  const userDropdown = document.getElementById("user-dropdown");
+  const navLogoutBtn = document.getElementById("nav-logout-btn");
+  if (userMenuBtn && userDropdown) {
+    userMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = userDropdown.classList.toggle("hidden");
+      userMenuBtn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    document.addEventListener("click", () => {
+      userDropdown.classList.add("hidden");
+      userMenuBtn.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        userDropdown.classList.add("hidden");
+        userMenuBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  if (navLogoutBtn) {
+    navLogoutBtn.addEventListener("click", () => {
+      fetch("/auth/logout", { method: "POST" }).then(() => { window.location.href = "/"; });
+    });
+  }
 
   if (initialState && initialState.dataset.shouldScroll === "1") {
     const scrollToStudio = () => {

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}My Media Studio — Video, Audio, Image &amp; AI Workbench{% endblock %}</title>
+  <meta name="description" content="One clean workspace for 9:16 Shorts slicing, silence auto-cut, neural voiceovers, local Whisper transcription, thumbnail grading, seamless textures, and your own Gemini-powered AI agent.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon-180.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_ver) }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body data-theme="{{ user_settings.accent_theme }}" class="{{ 'force-reduced-motion' if user_settings.reduced_motion else '' }} {% block body_class %}{% endblock %}">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('home') }}" class="brand">
+        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="28" height="28" class="brand-logo-img">
+        <span>My Media Studio</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        {% if active_page == 'home' %}
+          <a href="#features">Features</a>
+          <a href="#compare">Compare</a>
+          <a href="#faq">FAQ</a>
+          <a href="#about">About</a>
+          <a href="{{ url_for('agent_page') }}">Open Studio</a>
+        {% else %}
+          <a href="{{ url_for('home') }}">Home</a>
+          <a href="{{ url_for('agent_page') }}" class="{{ 'active' if active_page == 'agent' else '' }}">Agent</a>
+          <a href="{{ url_for('shorts_page') }}" class="{{ 'active' if active_page == 'shorts' else '' }}">Shorts</a>
+          <a href="{{ url_for('video_page') }}" class="{{ 'active' if active_page == 'video' else '' }}">Video</a>
+          <a href="{{ url_for('audio_page') }}" class="{{ 'active' if active_page == 'audio' else '' }}">Audio</a>
+          <a href="{{ url_for('image_page') }}" class="{{ 'active' if active_page == 'image' else '' }}">Image</a>
+          <a href="{{ url_for('skills_page') }}" class="{{ 'active' if active_page == 'skills' else '' }}">Skills</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <div class="user-menu-wrap" id="user-menu-wrap">
+            <button type="button" id="user-menu-btn" class="nav-auth-btn" aria-haspopup="menu" aria-expanded="false">
+              {% if current_user.picture %}
+                <img src="{{ current_user.picture }}" alt="" class="avatar-img">
+              {% else %}
+                <span class="avatar-fallback" aria-hidden="true">{{ current_user.name[0]|upper }}</span>
+              {% endif %}
+              <span class="user-menu-name">{{ current_user.name.split()[0] }}</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="user-dropdown hidden" id="user-dropdown" role="menu">
+              <div class="user-dropdown-head">
+                <strong>{{ current_user.name }}</strong>
+                <span>{{ current_user.email }}</span>
+              </div>
+              <a href="{{ url_for('profile_page') }}" role="menuitem">Profile &amp; Security</a>
+              <a href="{{ url_for('settings_page') }}" role="menuitem">Settings &amp; Gemini Key</a>
+              <a href="{{ url_for('library_page') }}" role="menuitem">Outputs Library</a>
+              <button type="button" id="nav-logout-btn" class="user-dropdown-danger" role="menuitem">Sign out</button>
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="nav-link-btn">Sign in</a>
+          <a href="{{ url_for('signup_page') }}" class="nav-link-btn primary">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="scroll-progress" id="scroll-progress"></div>
+  </header>
+
+  {% block body %}{% endblock %}
+
+  <!-- Structured 4-Column Dark Footer (Trigger.dev pattern) -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="{{ url_for('home') }}" class="brand">
+            <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="26" height="26" class="brand-logo-img">
+            <span>My Media Studio</span>
+          </a>
+          <p class="footer-tagline">
+            A focused workbench for video, audio, image processing, and Gemini-powered creative automation.
+          </p>
+          <div class="footer-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>All studio modules ready</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Workspaces</h4>
+          <a href="{{ url_for('agent_page') }}">AI Studio Agent</a>
+          <a href="{{ url_for('shorts_page') }}">Shorts &amp; Downloads</a>
+          <a href="{{ url_for('video_page') }}">Video Lab</a>
+          <a href="{{ url_for('audio_page') }}">Audio Lab</a>
+          <a href="{{ url_for('image_page') }}">Image Lab</a>
+          <a href="{{ url_for('skills_page') }}">Skills Hub</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Account</h4>
+          <a href="{{ url_for('library_page') }}">Outputs Library</a>
+          <a href="{{ url_for('profile_page') }}">Profile &amp; Security</a>
+          <a href="{{ url_for('settings_page') }}">Settings &amp; API Key</a>
+          {% if not current_user %}
+            <a href="{{ url_for('login_page') }}">Sign in</a>
+            <a href="{{ url_for('signup_page') }}">Create account</a>
+          {% endif %}
+        </div>
+
+        <div class="footer-col">
+          <h4>Overview</h4>
+          <a href="{{ url_for('home') }}#features">Features Bento</a>
+          <a href="{{ url_for('home') }}#compare">Comparison</a>
+          <a href="{{ url_for('home') }}#faq">FAQ</a>
+          <a href="{{ url_for('home') }}#about">About &amp; Stack</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>My Media Studio &middot; Built with Flask, FFmpeg, yt-dlp, faster-whisper, Edge-TTS &amp; Pillow.</span>
+        <span>Temporary outputs expire automatically after 2 hours.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div
+    id="initial-state"
+    class="hidden"
+    data-active-page="{{ active_page or 'home' }}"
+    data-user-settings="{{ user_settings|tojson|forceescape }}"
+    {% if shorts and job_id %}
+      data-job-id="{{ job_id }}"
+      data-source-title="{{ source_title or 'Video' }}"
+      data-shorts="{{ shorts|tojson|forceescape }}"
+    {% endif %}
+  ></div>
+
+  <script src="{{ url_for('static', filename='js/app.js', v=asset_ver) }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111815"/>
+      <stop offset="100%" stop-color="#070908"/>
+    </linearGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#3ECF8E"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3ECF8E" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="url(#ring)" stroke-width="2"/>
+  <!-- Outer subtle frame corner ticks -->
+  <path d="M16 22V17a1 1 0 0 1 1-1h5M42 16h5a1 1 0 0 1 1 1v5M48 42v5a1 1 0 0 1-1 1h-5M22 48h-5a1 1 0 0 1-1-1v-5" fill="none" stroke="#3ECF8E" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round"/>
+  <!-- Play aperture prism -->
+  <path d="M25 20.5c0-1.6 1.75-2.6 3.12-1.78l17.4 10.45c1.34.8 1.34 2.76 0 3.56l-17.4 10.45c-1.37.82-3.12-.18-3.12-1.78V20.5z" fill="url(#em)"/>
+  <!-- Subtle inner spark highlight -->
+  <circle cx="29" cy="24" r="1.4" fill="#ECFDF5" fill-opacity="0.8"/>
+</svg>

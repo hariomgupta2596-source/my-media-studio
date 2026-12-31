@@ -1,0 +1,214 @@
+{% extends "studio_layout.html" %}
+{% block title %}Shorts &amp; Downloads — My Media Studio{% endblock %}
+{% block page_kicker %}02 &middot; Shorts &amp; Links{% endblock %}
+{% block page_title %}Shorts &amp; Downloads{% endblock %}
+{% block page_desc %}Download public media links, extract MP3/thumbnails/transcripts, or slice 9:16 Shorts and GIFs with hook banners and captions.{% endblock %}
+
+{% block studio_content %}
+<section class="panel-card">
+  <div class="tabs">
+    <button type="button" class="tab-btn {% if not (video and video.is_local) %}active{% endif %}" data-tab="link-panel">Paste Video Link</button>
+    <button type="button" class="tab-btn {% if video and video.is_local %}active{% endif %}" data-tab="upload-panel">Upload Local File</button>
+  </div>
+
+  <div id="link-panel" class="{% if video and video.is_local %}hidden{% endif %}">
+    <form method="POST" action="{{ url_for('shorts_page') }}">
+      <label for="source_url_input">Public video link</label>
+      <input type="text" id="source_url_input" name="url" placeholder="Paste a public, non-DRM video link..." value="{{ video.url if video and not video.is_local else '' }}" required>
+      <button type="submit">Check Link</button>
+    </form>
+  </div>
+
+  <div id="upload-panel" class="{% if not (video and video.is_local) %}hidden{% endif %}">
+    <form method="POST" action="/upload" enctype="multipart/form-data">
+      <label for="video_file">Video file (.mp4, .mov, .mkv, .webm, .avi, .m4v &mdash; max 500 MB locally)</label>
+      <input type="file" name="video_file" id="video_file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,video/*" required>
+      <label for="subtitle_file">Optional captions (.srt or .vtt)</label>
+      <input type="file" name="subtitle_file" id="subtitle_file" accept=".srt,.vtt">
+      <button type="submit">Upload &amp; Load Video</button>
+    </form>
+  </div>
+</section>
+
+{% if shorts %}
+  <section class="panel-card" id="shorts-results" style="margin-top: 16px;">
+    <h3>Your Shorts from &ldquo;{{ source_title }}&rdquo;</h3>
+    {% for clip in shorts %}
+      <div style="margin-top: 16px;">
+        {% if clip.format == 'gif' %}
+          <img class="clip-preview" src="{{ url_for('preview_short', job_id=clip.job_id, filename=clip.filename) }}" alt="{{ clip.label }}">
+        {% else %}
+          <video controls preload="metadata" class="clip-preview">
+            <source src="{{ url_for('preview_short', job_id=clip.job_id, filename=clip.filename) }}" type="video/mp4">
+          </video>
+        {% endif %}
+        <a class="clip-btn" href="{{ url_for('download_short', job_id=clip.job_id, filename=clip.filename) }}">Download {{ clip.label }}</a>
+      </div>
+    {% endfor %}
+    {% if shorts|length > 1 %}
+      <a class="clip-btn zip-btn" href="{{ url_for('download_all_shorts', job_id=job_id) }}">Download All as ZIP</a>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% if video %}
+  <section class="panel-card" style="margin-top: 16px;">
+    {% if video.is_local %}
+      <span class="badge ok">Local Upload{% if video.has_subtitles %} &middot; Captions Attached{% endif %}</span>
+    {% endif %}
+    {% if video.thumbnail %}
+      <img class="preview-thumb" src="{{ video.thumbnail }}" alt="Video thumbnail">
+    {% endif %}
+    <h3>{{ video.title }}</h3>
+    {% if video.duration %}
+      <p class="muted" style="margin-bottom: 10px;">Duration: {{ video.duration }}</p>
+    {% endif %}
+
+    {% if not video.is_local %}
+      <form method="POST" action="/download">
+        <input type="hidden" name="url" value="{{ video.url }}">
+        <label for="quality">Download quality or audio</label>
+        <select name="quality" id="quality">
+          <option value="best">Best Available (Video)</option>
+          <option value="mp3">Audio Only (MP3)</option>
+          {% for h in video.heights %}
+            <option value="{{ h }}">{{ h }}p</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Download</button>
+      </form>
+
+      <div class="row-3">
+        <form method="POST" action="/download-thumbnail">
+          <input type="hidden" name="url" value="{{ video.url }}">
+          <button type="submit" class="btn-slate">Thumbnail</button>
+        </form>
+        <form method="POST" action="/download-subtitles">
+          <input type="hidden" name="url" value="{{ video.url }}">
+          <input type="hidden" name="sub_format" value="txt">
+          <button type="submit" class="btn-slate">Transcript (.txt)</button>
+        </form>
+        <form method="POST" action="/download-subtitles">
+          <input type="hidden" name="url" value="{{ video.url }}">
+          <input type="hidden" name="sub_format" value="srt">
+          <button type="submit" class="btn-slate">Subtitles (.srt)</button>
+        </form>
+      </div>
+      <hr class="divider">
+    {% endif %}
+
+    <h4>Create Multiple Shorts</h4>
+    <form method="POST" action="/create-shorts" data-async-endpoint="/start-shorts" data-job-mode="shorts">
+      <input type="hidden" name="url" value="{{ video.url }}">
+      <div class="row">
+        <div>
+          <label for="clip_length">Clip length</label>
+          <select name="clip_length" id="clip_length">
+            <option value="15">15 seconds</option>
+            <option value="30" selected>30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+        <div>
+          <label for="max_clips">Number of clips</label>
+          <select name="max_clips" id="max_clips">
+            <option value="2">2 clips</option>
+            <option value="3" selected>3 clips</option>
+            <option value="5">5 clips</option>
+          </select>
+        </div>
+      </div>
+      <label for="aspect">Format</label>
+      <select name="aspect" id="aspect">
+        <option value="vertical_blur" selected>9:16 Blur Background (No Crop)</option>
+        <option value="vertical">9:16 Center Crop</option>
+        <option value="original">Keep Original Shape</option>
+      </select>
+      <label for="batch_hook_text">Title hook banner (optional &mdash; use {n} for clip number)</label>
+      <input type="text" name="hook_text" id="batch_hook_text" maxlength="80" placeholder="e.g. Part {n} — Watch this!">
+      <label class="checkbox-row">
+        <input type="checkbox" name="burn_captions" value="1">
+        <span>Burn in captions{% if video.is_local and not video.has_subtitles %} (attach .srt/.vtt on upload){% elif not video.has_subtitles %} (if available){% endif %}</span>
+      </label>
+      <button type="submit">Create Shorts</button>
+    </form>
+
+    <hr class="divider">
+
+    <h4 id="custom-short-heading">Or Pick an Exact Moment</h4>
+    {% if video.chapters %}
+      <p class="muted" style="margin-bottom: 8px;">Click a chapter to fill start &amp; end times:</p>
+      <div class="chapter-list">
+        {% for ch in video.chapters %}
+          <button type="button" class="chapter-btn" data-start="{{ ch.start_label }}" data-end="{{ ch.end_label }}">
+            <span class="chapter-title">{{ ch.title }}</span>
+            <span class="chapter-time">{{ ch.start_label }}&ndash;{{ ch.end_label }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST" action="/create-custom-short" data-async-endpoint="/start-custom-short" data-job-mode="shorts">
+      <input type="hidden" name="url" value="{{ video.url }}">
+      {% if video.duration_seconds and video.duration_seconds > 1 %}
+        <div class="range-box" id="range-box" data-duration="{{ video.duration_seconds }}">
+          <div class="range-readout">
+            <span id="range-start-label">00:00</span>
+            <span class="range-selected" id="range-selected-label">Selected: {{ [30, video.duration_seconds]|min }}s</span>
+            <span id="range-end-label">{{ video.duration }}</span>
+          </div>
+          <div class="dual-range">
+            <div class="dual-range-track"></div>
+            <div class="dual-range-fill" id="range-fill"></div>
+            <input type="range" id="range-start" min="0" max="{{ video.duration_seconds }}" value="0" step="1" aria-label="Start time slider">
+            <input type="range" id="range-end" min="0" max="{{ video.duration_seconds }}" value="{{ [30, video.duration_seconds]|min }}" step="1" aria-label="End time slider">
+          </div>
+        </div>
+      {% endif %}
+      <div class="row">
+        <div>
+          <label for="start_time">Start time</label>
+          <input type="text" name="start_time" id="start_time" placeholder="e.g. 00:30" value="{{ '00:00' if video.duration_seconds else '' }}" required>
+        </div>
+        <div>
+          <label for="end_time">End time</label>
+          <input type="text" name="end_time" id="end_time" placeholder="e.g. {{ video.duration or '01:00' }}" required>
+        </div>
+      </div>
+      <label for="custom_hook_text">Title hook banner (optional)</label>
+      <input type="text" name="hook_text" id="custom_hook_text" maxlength="80" placeholder="e.g. Wait for the end...">
+      <div class="row">
+        <div>
+          <label for="custom_aspect">Format</label>
+          <select name="aspect" id="custom_aspect">
+            <option value="vertical_blur" selected>9:16 Blur Background (No Crop)</option>
+            <option value="vertical">9:16 Center Crop</option>
+            <option value="original">Keep Original Shape</option>
+          </select>
+        </div>
+        <div>
+          <label for="output_format">Output</label>
+          <select name="output_format" id="output_format">
+            <option value="mp4" selected>MP4 Video</option>
+            <option value="gif">Animated GIF (max 30s)</option>
+          </select>
+        </div>
+      </div>
+      <label class="checkbox-row" id="custom-cc-row">
+        <input type="checkbox" name="burn_captions" id="custom_burn_captions" value="1">
+        <span>Burn in captions{% if video.is_local and not video.has_subtitles %} (attach .srt/.vtt on upload){% elif not video.has_subtitles %} (if available){% endif %}</span>
+      </label>
+      <p class="hint hidden" id="gif-hint">GIF clips are capped at 30 seconds and do not include audio or burned-in captions.</p>
+      <button type="submit">Create Custom Short</button>
+    </form>
+  </section>
+{% endif %}
+
+<section class="panel-card hidden" id="history-card" style="margin-top: 16px;">
+  <div class="history-header">
+    <h4>Recent Shorts</h4>
+    <button type="button" class="btn-inline" id="clear-history-btn">Clear</button>
+  </div>
+  <div class="history-list" id="history-list"></div>
+</section>
+{% endblock %}
