@@ -10,8 +10,9 @@ import urllib.parse
 
 import requests
 from cryptography.fernet import Fernet, InvalidToken
-
 from werkzeug.security import check_password_hash, generate_password_hash
+
+from media_core import appwrite_db
 
 DATA_DIR = "/tmp/my_media_studio/data" if os.environ.get("VERCEL") else "data"
 DB_PATH = os.path.join(DATA_DIR, "studio.db")
@@ -37,6 +38,14 @@ ALLOWED_QUALITIES = {"best", "1080", "720", "480", "360", "mp3"}
 ALLOWED_LANGS = {"auto", "en", "hi", "es", "fr"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 RESET_TOKEN_TTL_SECONDS = 3600  # 1 hour
+
+
+def is_appwrite_configured():
+    return appwrite_db.is_configured()
+
+
+def get_db_backend():
+    return "appwrite" if is_appwrite_configured() else "sqlite"
 
 
 def _ensure_data_dir():
@@ -87,7 +96,63 @@ def _connect():
     return conn
 
 
+def _row_to_user(row):
+    if not row:
+        return None
+    uid = row.get("id") if isinstance(row, dict) and "id" in row else row["$id"] if isinstance(row, dict) else row["id"]
+    return {
+        "id": uid,
+        "email": row["email"],
+        "name": row["name"],
+        "picture": row["picture"] or "",
+        "provider": row["provider"],
+        "has_password": bool(row["password_hash"]),
+        "email_verified": bool(row["email_verified"]),
+        "created_at": row["created_at"],
+        "last_login_at": row["last_login_at"],
+    }
+
+
+def _row_to_settings(row):
+    if not row:
+        return dict(DEFAULT_SETTINGS)
+    return {
+        "default_aspect": row["default_aspect"],
+        "default_clip_length": int(row["default_clip_length"]),
+        "default_model": row["default_model"],
+        "default_tts_voice": row["default_tts_voice"],
+        "default_language": row["default_language"],
+        "default_caption_burn": bool(row["default_caption_burn"]),
+        "default_lufs": bool(row["default_lufs"]),
+        "default_quality": row["default_quality"],
+        "auto_scroll_results": bool(row["auto_scroll_results"]),
+        "reduced_motion": bool(row["reduced_motion"]),
+        "accent_theme": row["accent_theme"],
+    }
+
+
+def _aw_find_user_by_email(email):
+    rows = appwrite_db.list_rows("users", [appwrite_db.q_equal("email", email)], limit=1)
+    return rows[0] if rows else None
+
+
+def _aw_ensure_settings(user_id, now):
+    if appwrite_db.get_row("user_settings", user_id):
+        return
+    data = dict(DEFAULT_SETTINGS)
+    data["user_id"] = user_id
+    data["gemini_api_key_enc"] = ""
+    data["updated_at"] = now
+    try:
+        appwrite_db.create_row("user_settings", user_id, data)
+    except appwrite_db.AppwriteError as exc:
+        if exc.status_code != 409:
+            raise
+
+
 def init_db():
+    if is_appwrite_configured():
+        return
     with closing(_connect()) as conn, conn:
         conn.executescript(
             """
@@ -348,15 +413,53 @@ def upsert_user(profile):
     picture = (profile.get("picture") or "").strip()[:500]
     allowed_providers = ("google", "github", "email", "local")
     provider = profile.get("provider") if profile.get("provider") in allowed_providers else "local"
-    email_verified = 1 if profile.get("email_verified") or provider == "google" else 0
-    uid = profile.get("id") or f"{provider}_{hashlib.sha256(email.encode('utf-8')).hexdigest()[:16]}"
+    email_verified_bool = bool(profile.get("email_verified") or provider == "google")
+    uid = appwrite_db.row_id(
+        profile.get("id") or f"{provider}_{hashlib.sha256(email.encode('utf-8')).hexdigest()[:16]}"
+    )
+
+    if is_appwrite_configured():
+        existing = _aw_find_user_by_email(email)
+        if existing:
+            uid = existing["$id"]
+            final_pic = picture or (existing.get("picture") or "")
+            final_verified = bool(existing.get("email_verified") or email_verified_bool)
+            row = appwrite_db.update_row(
+                "users",
+                uid,
+                {
+                    "name": name,
+                    "picture": final_pic,
+                    "provider": provider,
+                    "email_verified": final_verified,
+                    "last_login_at": now,
+                },
+            )
+        else:
+            row = appwrite_db.create_row(
+                "users",
+                uid,
+                {
+                    "email": email,
+                    "name": name,
+                    "picture": picture,
+                    "provider": provider,
+                    "password_hash": "",
+                    "email_verified": email_verified_bool,
+                    "created_at": now,
+                    "last_login_at": now,
+                },
+            )
+            uid = row["$id"]
+        _aw_ensure_settings(uid, now)
+        return _row_to_user(row)
 
     with closing(_connect()) as conn, conn:
         existing = conn.execute("SELECT id, picture, email_verified FROM users WHERE email = ?", (email,)).fetchone()
         if existing:
             uid = existing["id"]
             final_pic = picture or (existing["picture"] or "")
-            final_verified = 1 if (existing["email_verified"] or email_verified) else 0
+            final_verified = 1 if (existing["email_verified"] or email_verified_bool) else 0
             conn.execute(
                 "UPDATE users SET name = ?, picture = ?, provider = ?, email_verified = ?, last_login_at = ? WHERE id = ?",
                 (name, final_pic, provider, final_verified, now, uid),
@@ -364,7 +467,7 @@ def upsert_user(profile):
         else:
             conn.execute(
                 "INSERT INTO users (id, email, name, picture, provider, email_verified, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (uid, email, name, picture, provider, email_verified, now, now),
+                (uid, email, name, picture, provider, int(email_verified_bool), now, now),
             )
         conn.execute(
             "INSERT OR IGNORE INTO user_settings (user_id, updated_at) VALUES (?, ?)",
@@ -390,12 +493,42 @@ def register_email_user(name, email, password):
     pw_hash = generate_password_hash(password, method="scrypt")
     uid = f"email_{secrets.token_hex(8)}"
 
+    if is_appwrite_configured():
+        existing = _aw_find_user_by_email(clean_email)
+        if existing:
+            if existing.get("password_hash"):
+                raise ValueError("An account with this email already exists. Please sign in instead.")
+            prov = existing.get("provider") or "OAuth"
+            raise ValueError(
+                f"An account with this email already exists (linked via {prov}). Sign in with {prov.title()} or use Forgot Password."
+            )
+        try:
+            row = appwrite_db.create_row(
+                "users",
+                uid,
+                {
+                    "email": clean_email,
+                    "name": clean_name,
+                    "picture": "",
+                    "provider": "email",
+                    "password_hash": pw_hash,
+                    "email_verified": False,
+                    "created_at": now,
+                    "last_login_at": now,
+                },
+            )
+        except appwrite_db.AppwriteError as exc:
+            if exc.status_code == 409:
+                raise ValueError("An account with this email already exists. Please sign in instead.") from exc
+            raise
+        _aw_ensure_settings(row["$id"], now)
+        return _row_to_user(row)
+
     with closing(_connect()) as conn, conn:
         existing = conn.execute("SELECT id, password_hash, provider FROM users WHERE email = ?", (clean_email,)).fetchone()
         if existing:
             if existing["password_hash"]:
                 raise ValueError("An account with this email already exists. Please sign in instead.")
-            # Allow adding a password to an existing local/OAuth-only account? No, prevent account takeover via signup!
             raise ValueError(
                 f"An account with this email already exists (linked via {existing['provider']}). Sign in with {existing['provider'].title()} or use Forgot Password."
             )
@@ -415,6 +548,20 @@ def authenticate_email_user(email, password):
     clean_email = (email or "").lower().strip()
     if not EMAIL_RE.fullmatch(clean_email) or not password:
         raise ValueError("Please enter both your email address and password.")
+
+    if is_appwrite_configured():
+        row = _aw_find_user_by_email(clean_email)
+        if not row:
+            raise ValueError("Invalid email or password.")
+        stored_hash = row.get("password_hash") or ""
+        if not stored_hash:
+            prov = (row.get("provider") or "OAuth").title()
+            raise ValueError(f"This account uses {prov} Sign-In and has no password set yet. Use {prov} or click Forgot password?.")
+        if not check_password_hash(stored_hash, password):
+            raise ValueError("Invalid email or password.")
+        updated = appwrite_db.update_row("users", row["$id"], {"last_login_at": time.time()})
+        return _row_to_user(updated)
+
     with closing(_connect()) as conn, conn:
         row = conn.execute("SELECT * FROM users WHERE email = ?", (clean_email,)).fetchone()
         if not row:
@@ -435,6 +582,18 @@ def change_user_password(user_id, current_password, new_password):
         raise ValueError("New password must be at least 8 characters long.")
     if len(new_password) > 128:
         raise ValueError("New password must be 128 characters or fewer.")
+
+    if is_appwrite_configured():
+        row = appwrite_db.get_row("users", user_id)
+        if not row:
+            raise ValueError("Account not found.")
+        stored_hash = row.get("password_hash") or ""
+        if stored_hash and (not current_password or not check_password_hash(stored_hash, current_password)):
+            raise ValueError("Current password is incorrect.")
+        new_hash = generate_password_hash(new_password, method="scrypt")
+        appwrite_db.update_row("users", row["$id"], {"password_hash": new_hash})
+        return
+
     with closing(_connect()) as conn, conn:
         row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
         if not row:
@@ -459,6 +618,29 @@ def create_password_reset(email):
     clean_email = (email or "").lower().strip()
     if not EMAIL_RE.fullmatch(clean_email):
         raise ValueError("Please enter a valid email address.")
+
+    if is_appwrite_configured():
+        row = _aw_find_user_by_email(clean_email)
+        if not row:
+            return None, None
+        now = time.time()
+        appwrite_db.delete_matching("password_resets", [appwrite_db.q_equal("user_id", row["$id"])])
+        appwrite_db.delete_matching("password_resets", [appwrite_db.q_less_than("expires_at", now)])
+        raw_token = secrets.token_urlsafe(32)
+        token_hash = _hash_reset_token(raw_token)
+        appwrite_db.create_row(
+            "password_resets",
+            token_hash[:32],
+            {
+                "token_hash": token_hash,
+                "user_id": row["$id"],
+                "expires_at": now + RESET_TOKEN_TTL_SECONDS,
+                "used": False,
+                "created_at": now,
+            },
+        )
+        return raw_token, row["email"]
+
     with closing(_connect()) as conn, conn:
         row = conn.execute("SELECT id, email FROM users WHERE email = ?", (clean_email,)).fetchone()
         if not row:
@@ -477,6 +659,16 @@ def is_valid_reset_token(raw_token):
     if not raw_token or len(raw_token) < 20:
         return False
     token_hash = _hash_reset_token(raw_token)
+
+    if is_appwrite_configured():
+        row = appwrite_db.get_row("password_resets", token_hash[:32])
+        return bool(
+            row
+            and row.get("token_hash") == token_hash
+            and not row.get("used")
+            and row.get("expires_at", 0) > time.time()
+        )
+
     with closing(_connect()) as conn, conn:
         row = conn.execute(
             "SELECT expires_at, used FROM password_resets WHERE token_hash = ?",
@@ -492,6 +684,16 @@ def reset_password_with_token(raw_token, new_password):
         raise ValueError("Password must be 128 characters or fewer.")
     token_hash = _hash_reset_token(raw_token or "")
     now = time.time()
+
+    if is_appwrite_configured():
+        row = appwrite_db.get_row("password_resets", token_hash[:32])
+        if not row or row.get("token_hash") != token_hash or row.get("used") or row.get("expires_at", 0) <= now:
+            raise ValueError("This reset link is invalid or has expired. Please request a new one.")
+        new_hash = generate_password_hash(new_password, method="scrypt")
+        updated = appwrite_db.update_row("users", row["user_id"], {"password_hash": new_hash, "last_login_at": now})
+        appwrite_db.update_row("password_resets", row["$id"], {"used": True})
+        return _row_to_user(updated)
+
     with closing(_connect()) as conn, conn:
         row = conn.execute(
             "SELECT user_id, expires_at, used FROM password_resets WHERE token_hash = ?",
@@ -509,27 +711,19 @@ def reset_password_with_token(raw_token, new_password):
 def get_user(user_id):
     if not user_id:
         return None
+    if is_appwrite_configured():
+        return _row_to_user(appwrite_db.get_row("users", user_id))
     with closing(_connect()) as conn, conn:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-    if not row:
-        return None
-    return {
-        "id": row["id"],
-        "email": row["email"],
-        "name": row["name"],
-        "picture": row["picture"] or "",
-        "provider": row["provider"],
-        "has_password": bool(row["password_hash"]),
-        "email_verified": bool(row["email_verified"]),
-        "created_at": row["created_at"],
-        "last_login_at": row["last_login_at"],
-    }
+    return _row_to_user(row)
 
 
 def update_user_profile(user_id, name):
     clean = (name or "").strip()[:80]
     if not clean:
         raise ValueError("Display name cannot be empty.")
+    if is_appwrite_configured():
+        return _row_to_user(appwrite_db.update_row("users", user_id, {"name": clean}))
     with closing(_connect()) as conn, conn:
         conn.execute("UPDATE users SET name = ? WHERE id = ?", (clean, user_id))
     return get_user(user_id)
@@ -538,23 +732,11 @@ def update_user_profile(user_id, name):
 def get_user_settings(user_id):
     if not user_id:
         return dict(DEFAULT_SETTINGS)
+    if is_appwrite_configured():
+        return _row_to_settings(appwrite_db.get_row("user_settings", user_id))
     with closing(_connect()) as conn, conn:
         row = conn.execute("SELECT * FROM user_settings WHERE user_id = ?", (user_id,)).fetchone()
-    if not row:
-        return dict(DEFAULT_SETTINGS)
-    return {
-        "default_aspect": row["default_aspect"],
-        "default_clip_length": int(row["default_clip_length"]),
-        "default_model": row["default_model"],
-        "default_tts_voice": row["default_tts_voice"],
-        "default_language": row["default_language"],
-        "default_caption_burn": bool(row["default_caption_burn"]),
-        "default_lufs": bool(row["default_lufs"]),
-        "default_quality": row["default_quality"],
-        "auto_scroll_results": bool(row["auto_scroll_results"]),
-        "reduced_motion": bool(row["reduced_motion"]),
-        "accent_theme": row["accent_theme"],
-    }
+    return _row_to_settings(row)
 
 
 def update_user_settings(user_id, payload):
@@ -591,6 +773,33 @@ def update_user_settings(user_id, payload):
         return str(val).lower() in ("1", "true", "on", "yes")
 
     now = time.time()
+    fields = {
+        "default_aspect": aspect,
+        "default_clip_length": clip_len,
+        "default_model": model,
+        "default_tts_voice": tts_voice,
+        "default_language": lang,
+        "default_caption_burn": _to_bool("default_caption_burn"),
+        "default_lufs": _to_bool("default_lufs"),
+        "default_quality": quality,
+        "auto_scroll_results": _to_bool("auto_scroll_results"),
+        "reduced_motion": _to_bool("reduced_motion"),
+        "accent_theme": theme,
+        "updated_at": now,
+    }
+
+    if is_appwrite_configured():
+        try:
+            row = appwrite_db.update_row("user_settings", user_id, fields)
+        except appwrite_db.AppwriteError as exc:
+            if exc.status_code != 404:
+                raise
+            create_data = dict(fields)
+            create_data["user_id"] = user_id
+            create_data["gemini_api_key_enc"] = ""
+            row = appwrite_db.create_row("user_settings", user_id, create_data)
+        return _row_to_settings(row)
+
     with closing(_connect()) as conn, conn:
         conn.execute(
             """
@@ -615,13 +824,19 @@ def update_user_settings(user_id, payload):
                 updated_at=excluded.updated_at
             """,
             (
-                user_id, aspect, clip_len, model, tts_voice, lang,
-                int(_to_bool("default_caption_burn")),
-                int(_to_bool("default_lufs")),
-                quality,
-                int(_to_bool("auto_scroll_results")),
-                int(_to_bool("reduced_motion")),
-                theme, now,
+                user_id,
+                fields["default_aspect"],
+                fields["default_clip_length"],
+                fields["default_model"],
+                fields["default_tts_voice"],
+                fields["default_language"],
+                int(fields["default_caption_burn"]),
+                int(fields["default_lufs"]),
+                fields["default_quality"],
+                int(fields["auto_scroll_results"]),
+                int(fields["reduced_motion"]),
+                fields["accent_theme"],
+                now,
             ),
         )
     return get_user_settings(user_id)
@@ -629,16 +844,34 @@ def update_user_settings(user_id, payload):
 
 def save_user_gemini_key(user_id, api_key):
     enc = encrypt_secret(api_key)
+    now = time.time()
+    if is_appwrite_configured():
+        try:
+            appwrite_db.update_row("user_settings", user_id, {"gemini_api_key_enc": enc, "updated_at": now})
+        except appwrite_db.AppwriteError as exc:
+            if exc.status_code != 404:
+                raise
+            data = dict(DEFAULT_SETTINGS)
+            data["user_id"] = user_id
+            data["gemini_api_key_enc"] = enc
+            data["updated_at"] = now
+            appwrite_db.create_row("user_settings", user_id, data)
+        return
     with closing(_connect()) as conn, conn:
         conn.execute(
             "UPDATE user_settings SET gemini_api_key_enc = ?, updated_at = ? WHERE user_id = ?",
-            (enc, time.time(), user_id),
+            (enc, now, user_id),
         )
 
 
 def get_user_gemini_key(user_id):
     if not user_id:
         return ""
+    if is_appwrite_configured():
+        row = appwrite_db.get_row("user_settings", user_id)
+        if not row or not row.get("gemini_api_key_enc"):
+            return ""
+        return decrypt_secret(row["gemini_api_key_enc"])
     with closing(_connect()) as conn, conn:
         row = conn.execute("SELECT gemini_api_key_enc FROM user_settings WHERE user_id = ?", (user_id,)).fetchone()
     if not row or not row["gemini_api_key_enc"]:
@@ -647,20 +880,56 @@ def get_user_gemini_key(user_id):
 
 
 def delete_user_account(user_id):
+    if is_appwrite_configured():
+        appwrite_db.delete_matching("user_outputs", [appwrite_db.q_equal("user_id", user_id)])
+        appwrite_db.delete_matching("password_resets", [appwrite_db.q_equal("user_id", user_id)])
+        appwrite_db.delete_row("user_settings", user_id)
+        appwrite_db.delete_row("users", user_id)
+        return
     with closing(_connect()) as conn, conn:
         conn.execute("DELETE FROM user_outputs WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
 
 
 def record_user_output(job_id, user_id, category="", title=""):
+    now = time.time()
+    if is_appwrite_configured():
+        appwrite_db.upsert_row(
+            "user_outputs",
+            job_id,
+            {
+                "job_id": str(job_id),
+                "user_id": str(user_id or ""),
+                "category": str(category or "")[:64],
+                "title": str(title or "")[:255],
+                "created_at": now,
+            },
+        )
+        return
     with closing(_connect()) as conn, conn:
         conn.execute(
             "INSERT OR REPLACE INTO user_outputs (job_id, user_id, category, title, created_at) VALUES (?, ?, ?, ?, ?)",
-            (job_id, user_id, category, title, time.time()),
+            (job_id, user_id, category, title, now),
         )
 
 
 def get_user_output_ids(user_id):
+    if is_appwrite_configured():
+        ids = set()
+        offset = 0
+        while True:
+            rows = appwrite_db.list_rows(
+                "user_outputs",
+                [appwrite_db.q_equal("user_id", user_id), appwrite_db.q_limit(100), appwrite_db.q_offset(offset)],
+                limit=None,
+            )
+            for r in rows:
+                if r.get("job_id"):
+                    ids.add(r["job_id"])
+            if len(rows) < 100:
+                break
+            offset += 100
+        return ids
     with closing(_connect()) as conn, conn:
         rows = conn.execute("SELECT job_id FROM user_outputs WHERE user_id = ?", (user_id,)).fetchall()
     return {r["job_id"] for r in rows}
