@@ -707,7 +707,7 @@
 
 @media (max-width: 640px) {
   .lp-hero {
-    padding: 56px 0 48px;
+    padding: 44px 0 36px;
   }
   .lp-section {
     padding: 52px 0;
@@ -1133,7 +1133,8 @@
   .mini-timeline::after,
   .gm-dot.live,
   .gm-mic-btn.is-recording,
-  .mini-skill-tag.live {
+  .mini-skill-tag.live,
+  .lp-scroll-cue span {
     animation: none !important;
   }
   .text-shimmer {
@@ -1145,5 +1146,210 @@
   .stack-card::before,
   .lp-cta-box::before {
     display: none !important;
+  }
+  [data-scroll-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .lp-flow-line::after {
+    transform: scaleX(1) !important;
+  }
+}
+
+/* ============================================================
+   Concise Keyword UI & Scroll-Driven Choreography
+   ============================================================ */
+
+.lp-hero-parallax {
+  will-change: transform, opacity;
+  transform-origin: center top;
+}
+
+.lp-ruler {
+  will-change: transform;
+}
+
+.lp-hero-keywords {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 auto 28px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+
+.lp-hero-keywords i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  opacity: 0.75;
+}
+
+.kw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.kw-row span {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.lp-scroll-cue {
+  display: inline-flex;
+  justify-content: center;
+  width: 22px;
+  height: 34px;
+  margin-top: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding-top: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.lp-scroll-cue:hover {
+  border-color: var(--accent);
+}
+
+.lp-scroll-cue span {
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: scrollBob 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollBob {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  60% { transform: translateY(9px); opacity: 0.25; }
+}
+
+/* Animated workflow connector line (01 -> 02 -> 03) */
+.lp-steps {
+  position: relative;
+}
+
+.lp-flow-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.lp-flow-line::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), rgba(62, 207, 142, 0.2));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-out);
+}
+
+.lp-steps.is-in .lp-flow-line::after {
+  transform: scaleX(1);
+}
+
+/* About pillars */
+.about-copy h2 {
+  margin: 0 0 22px;
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #f5f5f7;
+}
+
+.about-pillars {
+  display: grid;
+  gap: 10px;
+  max-width: 320px;
+}
+
+.pillar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.pillar-item span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.pillar-item strong {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #f0f0f0;
+}
+
+/* Scroll-Driven Reveal States */
+[data-scroll-anim] {
+  opacity: 0;
+  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+  will-change: transform, opacity;
+}
+
+[data-scroll-anim="fade-up"] {
+  transform: translate3d(0, 26px, 0);
+}
+
+[data-scroll-anim="slide-right"] {
+  transform: translate3d(-24px, 0, 0);
+}
+
+[data-scroll-anim="scale-in"] {
+  transform: scale(0.95) translate3d(0, 14px, 0);
+}
+
+[data-scroll-anim="row"] {
+  transform: translate3d(-16px, 0, 0);
+}
+
+[data-scroll-anim="flow-steps"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-scroll-anim].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Subtle continuous depth drift on Bento cards once revealed */
+.bento-card.is-in {
+  transform: translate3d(0, var(--scroll-shift, 0px), 0);
+  transition: opacity 0.38s var(--ease-out), transform 0.25s linear, border-color 0.16s ease, background 0.16s ease;
+}
+
+@media (max-width: 640px) {
+  .lp-scroll-cue {
+    display: none;
   }
 }
